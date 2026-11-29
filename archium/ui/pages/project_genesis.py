@@ -257,7 +257,14 @@ def _render_intent_evidence_summary(project_id: str) -> None:
                             if isinstance(row, dict):
                                 try:
                                     evidence_rows.append(IntentEvidence.model_validate(row))
-                                except Exception:
+                                except Exception as exc:
+                                    from archium.logging import get_logger, log_best_effort
+
+                                    log_best_effort(
+                                        get_logger(__name__, operation="project_genesis"),
+                                        "intent evidence validate",
+                                        exc,
+                                    )
                                     continue
                         break
 
@@ -537,7 +544,14 @@ def _render_assessment_reasons(payload: dict, *, knowledge_state) -> None:
     for item in raw:
         try:
             reasons.append(ContextAssessmentReason.model_validate(item))
-        except Exception:
+        except Exception as exc:
+            from archium.logging import get_logger, log_best_effort
+
+            log_best_effort(
+                get_logger(__name__, operation="project_genesis"),
+                "context assessment reason validate",
+                exc,
+            )
             continue
     if not reasons:
         reasons = list(state.assessment_reasons or [])

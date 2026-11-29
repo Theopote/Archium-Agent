@@ -75,7 +75,14 @@ class DocxParser:
                         description="Embedded DOCX image",
                     )
                 )
-            except Exception:
+            except Exception as exc:
+                from archium.logging import get_logger, log_best_effort
+
+                log_best_effort(
+                    get_logger(__name__, operation="docx_parser"),
+                    f"extract DOCX image rel={rel_index}",
+                    exc,
+                )
                 continue
 
         metadata: dict[str, object] = {

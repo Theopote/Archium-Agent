@@ -59,7 +59,14 @@ class PptxParser:
                                 description=f"Slide {slide_index} image",
                             )
                         )
-                    except Exception:
+                    except Exception as exc:
+                        from archium.logging import get_logger, log_best_effort
+
+                        log_best_effort(
+                            get_logger(__name__, operation="pptx_parser"),
+                            f"extract PPTX image slide={slide_index}",
+                            exc,
+                        )
                         continue
 
             notes = ""

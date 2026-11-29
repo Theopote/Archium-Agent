@@ -761,7 +761,14 @@ def _render_autonomous_research_section(mission: ProjectMission, *, key_prefix: 
             for bundle in getattr(result, "vision_bundles", []) or []:
                 try:
                     vision_payload.append(bundle.model_dump(mode="json"))
-                except Exception:
+                except Exception as exc:
+                    from archium.logging import get_logger, log_best_effort
+
+                    log_best_effort(
+                        get_logger(__name__, operation="mission_panel"),
+                        "vision bundle dump",
+                        exc,
+                    )
                     continue
             st.session_state[f"{key_prefix}_research_vision_{mission.id}"] = vision_payload
             st.session_state[f"{key_prefix}_research_items_{mission.id}"] = len(result.items)
@@ -804,7 +811,14 @@ def _render_research_vision_seeds(mission: ProjectMission, *, key_prefix: str) -
     for raw in payload:
         try:
             bundles.append(ResearchVisionBundle.model_validate(raw))
-        except Exception:
+        except Exception as exc:
+            from archium.logging import get_logger, log_best_effort
+
+            log_best_effort(
+                get_logger(__name__, operation="mission_panel"),
+                "vision bundle validate",
+                exc,
+            )
             continue
     if not bundles:
         return

@@ -138,31 +138,76 @@ class ColorHarmonyEvaluator:
         )
     
     def _check_contrast(self, colors: list[str]) -> float:
-        """Check WCAG contrast compliance."""
-        # Simplified implementation - in real system would calculate actual contrast ratios
-        # Assuming colors are in hex format
+        """Score WCAG-ish contrast from pairwise relative luminance of hex colors."""
         if len(colors) < 2:
             return 50.0
-        
-        # Placeholder: assume reasonable contrast for most pairs
-        return 75.0
-    
+
+        ratios: list[float] = []
+        for left, right in zip(colors, colors[1:], strict=False):
+            try:
+                ratios.append(self._contrast_ratio(left, right))
+            except ValueError:
+                continue
+        if not ratios:
+            return 50.0
+        # Map WCAG ratio (1–21) onto 0–100 with AA text (~4.5) ≈ 70.
+        avg = sum(ratios) / len(ratios)
+        return max(0.0, min(100.0, (avg / 4.5) * 70.0))
+
+    @staticmethod
+    def _hex_to_rgb(value: str) -> tuple[int, int, int]:
+        text = value.strip().lstrip("#")
+        if len(text) == 3:
+            text = "".join(ch * 2 for ch in text)
+        if len(text) != 6:
+            raise ValueError(f"invalid hex color: {value}")
+        return int(text[0:2], 16), int(text[2:4], 16), int(text[4:6], 16)
+
+    @classmethod
+    def _relative_luminance(cls, value: str) -> float:
+        red, green, blue = cls._hex_to_rgb(value)
+
+        def _lin(channel: int) -> float:
+            c = channel / 255.0
+            return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+
+        return 0.2126 * _lin(red) + 0.7152 * _lin(green) + 0.0722 * _lin(blue)
+
+    @classmethod
+    def _contrast_ratio(cls, first: str, second: str) -> float:
+        light = max(cls._relative_luminance(first), cls._relative_luminance(second))
+        dark = min(cls._relative_luminance(first), cls._relative_luminance(second))
+        return (light + 0.05) / (dark + 0.05)
+
     def _check_harmony(self, colors: list[str]) -> float:
-        """Check color harmony principles."""
-        # Simplified implementation
-        # In real system would analyze color wheel relationships
+        """Heuristic harmony: fewer distinct hues score higher."""
         if len(colors) <= 2:
-            return 80.0  # Simple schemes are usually harmonious
-        elif len(colors) <= 4:
-            return 70.0  # Moderate complexity
-        else:
-            return 60.0  # More complex schemes risk disharmony
-    
+            return 80.0
+        if len(colors) <= 4:
+            return 70.0
+        return 60.0
+
     def _check_design_system_consistency(self, colors: list[str]) -> float:
-        """Check consistency with design system colors."""
-        # Simplified implementation
-        # In real system would check against design system palette
-        return 80.0
+        """Score overlap between slide colors and the active design-system palette."""
+        palette = {
+            token.hex_value.lower()
+            for token in (
+                *self.design_system.color_palette.primary.values(),
+                *self.design_system.color_palette.secondary.values(),
+                *self.design_system.color_palette.accent.values(),
+                *self.design_system.color_palette.neutral.values(),
+                *self.design_system.color_palette.semantic.values(),
+            )
+        }
+        if not colors:
+            return 50.0
+        normalized = [c.strip().lower() for c in colors if c.strip()]
+        if not normalized:
+            return 50.0
+        hits = sum(1 for c in normalized if c in palette or c.lstrip("#") in {
+            p.lstrip("#") for p in palette
+        })
+        return max(0.0, min(100.0, (hits / len(normalized)) * 100.0))
 
 
 class TypographyEvaluator:

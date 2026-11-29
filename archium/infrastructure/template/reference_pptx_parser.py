@@ -780,8 +780,14 @@ class ReferencePptxParser:
                             hex_color = _rgb_to_hex(run.font.color.rgb)
                             if hex_color:
                                 colors.append(hex_color)
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        from archium.logging import get_logger, log_best_effort
+
+                        log_best_effort(
+                            get_logger(__name__, operation="reference_pptx"),
+                            "run font color read",
+                            exc,
+                        )
             text = "\n".join(lines)
             if text:
                 texts.append(text)

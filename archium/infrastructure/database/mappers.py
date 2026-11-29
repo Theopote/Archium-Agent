@@ -837,7 +837,14 @@ def concept_direction_to_domain(orm: ConceptDirectionORM) -> ConceptDirection:
             parsed_spatial = SpatialIntent.model_validate(spatial_raw)
             if not parsed_spatial.is_empty():
                 spatial = parsed_spatial
-        except Exception:
+        except Exception as exc:
+            from archium.logging import get_logger, log_best_effort
+
+            log_best_effort(
+                get_logger(__name__, operation="mappers"),
+                "concept direction spatial_intent validate",
+                exc,
+            )
             spatial = None
     rules_raw = getattr(orm, "design_rules_json", None) or []
     rules: list[DesignRule] = []
@@ -847,7 +854,14 @@ def concept_direction_to_domain(orm: ConceptDirectionORM) -> ConceptDirection:
                 continue
             try:
                 rule = DesignRule.model_validate(item)
-            except Exception:
+            except Exception as exc:
+                from archium.logging import get_logger, log_best_effort
+
+                log_best_effort(
+                    get_logger(__name__, operation="mappers"),
+                    "concept direction design_rule validate",
+                    exc,
+                )
                 continue
             if not rule.is_empty():
                 rules.append(rule)

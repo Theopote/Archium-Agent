@@ -199,10 +199,50 @@ class CustomDesignSystem:
         )
     
     def apply_to_design_system(self, base_system: DesignSystem) -> DesignSystem:
-        """Apply custom settings to a base design system."""
-        # This would modify the base system with custom values
-        # For now, return the base system as a placeholder
-        return base_system
+        """Apply custom settings onto a deep copy of ``base_system``."""
+        import copy
+        from dataclasses import replace
+
+        from archium.domain.design_system import ColorRole, ColorShade, ColorToken
+
+        system = copy.deepcopy(base_system)
+        system.name = self.name
+        system.description = self.description
+
+        def _token(hex_value: str, name: str, role: ColorRole) -> ColorToken:
+            return ColorToken(hex_value, name, role, ColorShade._500)
+
+        system.color_palette.primary[ColorShade._500] = _token(
+            self.colors.primary, "Custom Primary", ColorRole.PRIMARY
+        )
+        system.color_palette.secondary[ColorShade._500] = _token(
+            self.colors.secondary, "Custom Secondary", ColorRole.SECONDARY
+        )
+        system.color_palette.accent[ColorShade._500] = _token(
+            self.colors.accent, "Custom Accent", ColorRole.ACCENT
+        )
+        system.color_palette.neutral[ColorShade._500] = _token(
+            self.colors.neutral, "Custom Neutral", ColorRole.NEUTRAL
+        )
+        system.color_palette.semantic[ColorRole.SUCCESS] = _token(
+            self.colors.success, "Custom Success", ColorRole.SUCCESS
+        )
+        system.color_palette.semantic[ColorRole.WARNING] = _token(
+            self.colors.warning, "Custom Warning", ColorRole.WARNING
+        )
+        system.color_palette.semantic[ColorRole.ERROR] = _token(
+            self.colors.error, "Custom Error", ColorRole.ERROR
+        )
+        system.color_palette.semantic[ColorRole.INFO] = _token(
+            self.colors.info, "Custom Info", ColorRole.INFO
+        )
+
+        system.grid = replace(
+            system.grid,
+            columns=max(1, int(self.layout.grid_columns)),
+            max_width=f"{int(self.layout.max_content_width)}px",
+        )
+        return system
 
 
 class DesignSystemCustomizationService:
@@ -454,11 +494,6 @@ class DesignSystemCustomizationService:
         Returns custom system if available, otherwise default system.
         """
         custom_system = self.get_custom_system(project_id)
-        
-        if custom_system:
-            # Apply custom settings to base system
-            # For now, return default system
-            # In full implementation, would merge custom settings
+        if custom_system is None:
             return self._default_system
-        
-        return self._default_system
+        return custom_system.apply_to_design_system(self._default_system)

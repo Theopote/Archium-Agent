@@ -14,6 +14,9 @@ from archium.infrastructure.document_parsers._utils import (
     suffix_of,
 )
 from archium.infrastructure.document_parsers.base import ExtractedAsset, ParsedDocument, ParsedPage
+from archium.logging import get_logger, log_best_effort
+
+_logger = get_logger(__name__, operation="pdf_parser")
 
 
 class PdfParser:
@@ -66,7 +69,8 @@ class PdfParser:
                                 description=f"Embedded image from page {index}",
                             )
                         )
-                    except Exception:
+                    except Exception as exc:
+                        log_best_effort(_logger, f"extract PDF image page={index}", exc)
                         continue
 
         result = build_parsed_document(pages, metadata=metadata, needs_ocr=needs_ocr)

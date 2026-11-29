@@ -369,22 +369,22 @@ class DesignSystemIntegrationService:
         design_system_path: Path,
     ) -> DesignSystem:
         """Import a custom design system from a JSON file."""
-        
         import json
 
-        
-        _design_system_data = json.loads(design_system_path.read_text(encoding='utf-8'))
-        
-        # Create DesignSystem from imported data
-        # This would need proper deserialization logic
-        # For now, create a modified default system
-        
-        custom_system = create_default_design_system()
-        
-        # Cache the custom system
-        self._presentation_design_systems[presentation_id] = custom_system
-        
-        return custom_system
+        from archium.application.design_system_customization import CustomDesignSystem
+        from archium.exceptions import ValidationError
+
+        try:
+            payload = json.loads(design_system_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ValidationError(f"无法读取设计系统文件: {design_system_path}") from exc
+        if not isinstance(payload, dict):
+            raise ValidationError("设计系统 JSON 必须是对象")
+
+        custom = CustomDesignSystem.from_dict(payload)
+        design_system = custom.apply_to_design_system(create_default_design_system())
+        self._presentation_design_systems[presentation_id] = design_system
+        return design_system
     
     def get_available_templates(self) -> list[dict[str, Any]]:
         """Get list of available presentation templates."""

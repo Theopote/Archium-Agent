@@ -86,3 +86,17 @@ def get_logger(
             "operation": operation,
         },
     )
+
+
+def log_best_effort(
+    logger: logging.Logger | logging.LoggerAdapter[Any],
+    what: str,
+    exc: BaseException,
+) -> None:
+    """Record an optional-path failure without aborting the caller.
+
+    Shared across application / infrastructure / UI so operators can locate
+    silent degradation (side-effects, parse skips, optional retrieval).
+    Prefer this over bare ``except Exception: pass``.
+    """
+    logger.warning("best-effort failed (%s): %s", what, exc, exc_info=True)

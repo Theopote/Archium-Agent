@@ -1,18 +1,11 @@
-"""Best-effort degradation helpers — log, don't silently swallow."""
+"""Best-effort degradation helpers — re-export shared logging helper.
+
+Prefer ``from archium.logging import log_best_effort`` in new code. This module
+keeps existing application imports stable.
+"""
 
 from __future__ import annotations
 
-import logging
+from archium.logging import log_best_effort
 
-
-def log_best_effort(
-    logger: logging.Logger,
-    what: str,
-    exc: BaseException,
-) -> None:
-    """Record an optional-path failure without aborting the caller.
-
-    Use instead of bare ``except Exception: pass`` so operators can locate
-    silent degradation (LLM parse, optional retrieval, side-effect emit).
-    """
-    logger.warning("best-effort failed (%s): %s", what, exc, exc_info=True)
+__all__ = ["log_best_effort"]

@@ -613,15 +613,8 @@ class LayoutPlanningService:
         from archium.application.visual.visual_boldness_score import VisualBoldnessScorer
 
         boldness_scorer = VisualBoldnessScorer()
-        composition_strategy = None
-
-        # Extract composition strategy if available
-        if hasattr(plan, 'visual_intent_id') and plan.visual_intent_id:
-            # Try to get composition from context (would need to pass intent)
-            # For now, score without composition context
-            pass
-
-        boldness_breakdown = boldness_scorer.score_layout(plan, composition_strategy)
+        # Composition strategy is not threaded into this scorer yet; score layout alone.
+        boldness_breakdown = boldness_scorer.score_layout(plan, None)
         boldness_score = boldness_breakdown.overall_score
 
         # Normalize boldness to bonus range: 70+ is bold (bonus), 30- is safe (penalty)

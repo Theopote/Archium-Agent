@@ -29,7 +29,10 @@ from archium.domain.render import RenderResult
 from archium.domain.slide import SlideSpec
 from archium.exceptions import ProjectNotFoundError
 from archium.infrastructure.llm.factory import create_llm_provider
+from archium.logging import get_logger, log_best_effort
 from archium.ui.workflow_resources import get_workflow_checkpointer_manager
+
+_logger = get_logger(__name__, operation="workspace_service")
 
 
 def _resolve_runtime_settings(settings: Settings | None) -> Settings:
@@ -377,9 +380,9 @@ def import_uploaded_file(
                         "source": seed_result.source,
                     }
                     result.document.metadata = meta
-        except Exception:
+        except Exception as exc:
             # Never fail the import path on weak-seed attach.
-            pass
+            log_best_effort(_logger, "weak-seed attach after import", exc)
 
     if reassess:
         reassess_knowledge_after_upload(session, project_id, settings=settings)
@@ -387,9 +390,9 @@ def import_uploaded_file(
         from archium.application.genesis_starter_service import sync_starter_deck_after_materials
 
         sync_starter_deck_after_materials(session, project_id, commit=True)
-    except Exception:
+    except Exception as exc:
         # Never fail the import path on starter-deck sync.
-        pass
+        log_best_effort(_logger, "starter deck sync after materials", exc)
     return result
 
 

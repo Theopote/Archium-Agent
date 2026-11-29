@@ -157,7 +157,14 @@ class PptxStructureExtractor:
                     y = _emu_to_inches(shape.top)
                     width = max(_emu_to_inches(shape.width), 0.05)
                     height = max(_emu_to_inches(shape.height), 0.05)
-                except Exception:
+                except Exception as exc:
+                    from archium.logging import get_logger, log_best_effort
+
+                    log_best_effort(
+                        get_logger(__name__, operation="pptx_structure"),
+                        "shape geometry read",
+                        exc,
+                    )
                     continue
 
                 is_picture = shape.shape_type == MSO_SHAPE_TYPE.PICTURE
@@ -184,8 +191,14 @@ class PptxStructureExtractor:
                                     if hex_color:
                                         all_colors[hex_color] += 1
                                         page.shape_colors.append(hex_color)
-                            except Exception:
-                                pass
+                            except Exception as exc:
+                                from archium.logging import get_logger, log_best_effort
+
+                                log_best_effort(
+                                    get_logger(__name__, operation="pptx_structure"),
+                                    "run font color read",
+                                    exc,
+                                )
                     text = "\n".join(lines)
                     if text:
                         page.text_snippets.append(text)

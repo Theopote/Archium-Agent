@@ -57,6 +57,9 @@ from archium.infrastructure.database.models import (
 )
 from archium.infrastructure.database.visual_models import VisualConceptBriefORM
 from archium.infrastructure.llm.trace import LLMTrace
+from archium.logging import get_logger, log_best_effort
+
+_logger = get_logger(__name__, operation="database_repositories")
 
 
 def _handle_error(action: str, exc: Exception) -> None:
@@ -171,10 +174,11 @@ class ProjectRepository:
                     )
 
                     ProjectAccessService(self._session).ensure_default_owner(project.id)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    log_best_effort(_logger, "ensure_default_owner after project create", exc)
             service.sync_from_intent_evolution(project.id, project.intent_evolution)
-        except Exception:
+        except Exception as exc:
+            log_best_effort(_logger, "project event sync", exc)
             return
 
     def delete(self, project_id: UUID) -> bool:
@@ -767,8 +771,8 @@ class WorkflowRunRepository:
                             dedupe_key=f"presentation_generated:{updated.id}",
                             source="workflow_run",
                         )
-            except Exception:
-                pass
+            except Exception as exc:
+                log_best_effort(_logger, "workflow run event sync", exc)
             return updated
         except RepositoryError:
             raise

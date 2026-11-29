@@ -69,7 +69,14 @@ def load_persisted_round_trip_report(
                 continue
             try:
                 return ExportRoundTripReport.model_validate(raw)
-            except Exception:
+            except Exception as exc:
+                from archium.logging import get_logger, log_best_effort
+
+                log_best_effort(
+                    get_logger(__name__, operation="fidelity_report"),
+                    "round-trip report validate",
+                    exc,
+                )
                 continue
         return None
 
