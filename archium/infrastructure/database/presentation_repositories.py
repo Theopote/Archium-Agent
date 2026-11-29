@@ -13,7 +13,7 @@ from archium.domain.presentation import Presentation, PresentationBrief, Storyli
 from archium.domain.slide import SlideSpec, build_slide_logical_key
 from archium.exceptions import RepositoryError
 from archium.infrastructure.database import presentation_mappers as mappers
-from archium.infrastructure.database.models import (
+from archium.infrastructure.database.presentation_models import (
     OutlinePlanORM,
     PresentationBriefORM,
     PresentationORM,

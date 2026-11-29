@@ -34,7 +34,7 @@ from archium.domain.slide_design_brief import SlideDesignBrief
 from archium.domain.slide_intent import SlideIntent
 from archium.domain.visual.layout_evidence_item import LayoutEvidenceItem
 from archium.domain.visual.visual_grammar import coerce_page_archetype
-from archium.infrastructure.database.models import (
+from archium.infrastructure.database.presentation_models import (
     ChapterORM,
     OutlinePlanORM,
     PresentationBriefORM,

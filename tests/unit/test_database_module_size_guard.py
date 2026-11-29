@@ -10,7 +10,7 @@ _DB = Path(__file__).resolve().parents[2] / "archium" / "infrastructure" / "data
 _MAX_LINES = {
     "repositories.py": 1500,
     "mappers.py": 1300,
-    "models.py": 1600,
+    "models.py": 1450,
 }
 
 # Extracted aggregates must stay present (prevent accidental merge-back).
@@ -25,6 +25,7 @@ _REQUIRED_SPLIT_MODULES = (
     "mission_mappers.py",
     "presentation_repositories.py",
     "presentation_mappers.py",
+    "presentation_models.py",
     "visual_repositories.py",
     "visual_mappers.py",
 )
@@ -75,3 +76,30 @@ def test_split_repos_exported_from_compat_path() -> None:
     assert FactRepository is KnowledgeFact
     assert ProjectKnowledgeRepository is KnowledgeItems
     assert PresentationRepository is PresentationRepo
+
+
+def test_split_presentation_models_exported_from_compat_path() -> None:
+    from archium.infrastructure.database.models import (
+        ChapterORM,
+        OutlinePlanORM,
+        PresentationBriefORM,
+        PresentationORM,
+        SlideORM,
+        StorylineORM,
+    )
+    from archium.infrastructure.database.presentation_models import (
+        ChapterORM as PresChapter,
+        OutlinePlanORM as PresOutline,
+        PresentationBriefORM as PresBrief,
+        PresentationORM as PresPresentation,
+        SlideORM as PresSlide,
+        StorylineORM as PresStoryline,
+    )
+
+    assert PresentationORM is PresPresentation
+    assert PresentationBriefORM is PresBrief
+    assert StorylineORM is PresStoryline
+    assert ChapterORM is PresChapter
+    assert OutlinePlanORM is PresOutline
+    assert SlideORM is PresSlide
+    assert PresentationORM.__tablename__ == "presentations"
