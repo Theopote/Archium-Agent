@@ -148,17 +148,17 @@ def apply_visual_language_to_scene(
                 # Fall back to scene theme tokens when DesignSystem not passed.
                 theme_colors = scene.theme_tokens.colors if scene.theme_tokens else {}
                 bg = theme_colors.get("background")
-                primary = theme_colors.get("primary")
+                primary_hex = theme_colors.get("primary")
                 surface = theme_colors.get("surface")
                 accent_hex = composition.accent_hex or accent or theme_colors.get("accent")
                 from archium.domain.visual.visual_language.color_composition import (
                     BackgroundMode,
                 )
 
-                if composition.background_mode == BackgroundMode.DARK and primary and surface:
+                if composition.background_mode == BackgroundMode.DARK and primary_hex and surface:
                     composition = composition.model_copy(
                         update={
-                            "background_hex": primary,
+                            "background_hex": primary_hex,
                             "primary_text_hex": surface,
                             "accent_hex": accent_hex,
                         }

@@ -159,8 +159,11 @@ def derive_grammar_layout_preference(intent: VisualIntent) -> LayoutStylePrefere
         if family in implemented
     )
     notes: tuple[str, ...] = (f"visual_grammar:{intent.page_archetype.value}",)
-    if intent.composition_strategy:
-        notes = (*notes, f"visual_grammar:strategy:{intent.composition_strategy[:80]}")
+    strategy = intent.composition_strategy
+    if isinstance(strategy, str) and strategy:
+        notes = (*notes, f"visual_grammar:strategy:{strategy[:80]}")
+    elif strategy is not None and not isinstance(strategy, str):
+        notes = (*notes, f"visual_grammar:strategy:{type(strategy).__name__}")
     return LayoutStylePreference(
         preferred_families=families,
         preferred_variants=variants,

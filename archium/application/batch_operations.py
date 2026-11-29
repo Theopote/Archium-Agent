@@ -179,7 +179,10 @@ class PresentationBatchOperations:
         Returns:
             批量操作结果
         """
-        from archium.application.slide_generation_service import SlideGenerationService
+        from archium.domain.enums import SlideStatus
+        from archium.infrastructure.database.presentation_repositories import (
+            PresentationRepository,
+        )
 
         # 获取所有失败的页面
         failed_slides = self._get_failed_slides(presentation_id)
@@ -197,17 +200,26 @@ class PresentationBatchOperations:
             )
 
         slide_ids = [slide.id for slide in failed_slides]
-        generation_service = SlideGenerationService(self.uow)
+        repo = PresentationRepository(self.uow.session)
 
         def retry_slide(slide_id: UUID) -> None:
-            """重试单个页面。"""
-            generation_service.regenerate_slide(slide_id)
+            """Reset a failed slide to planned so the pipeline can regenerate it."""
+            slide = repo.get_slide(slide_id)
+            if slide is None:
+                raise ValueError(f"Slide {slide_id} not found")
+            if slide.status != SlideStatus.NEEDS_REVISION:
+                raise ValueError(f"Slide {slide_id} is not in a failed state")
+            slide.mark_planned()
+            repo.save_slide(slide)
 
-        return BatchOperationService.execute_batch(
+        result = BatchOperationService.execute_batch(
             slide_ids,
             retry_slide,
             continue_on_error=continue_on_error,
         )
+        if result.any_succeeded:
+            self.uow.flush()
+        return result
 
     def batch_update_slide_property(
         self,
@@ -225,20 +237,22 @@ class PresentationBatchOperations:
         Returns:
             批量操作结果
         """
-        from archium.infrastructure.database.repositories import SlideRepository
+        from archium.infrastructure.database.presentation_repositories import (
+            PresentationRepository,
+        )
 
-        repo = SlideRepository(self.uow.session)
+        repo = PresentationRepository(self.uow.session)
 
         def update_property(slide_id: UUID) -> None:
             """更新单个页面属性。"""
-            slide = repo.get(slide_id)
+            slide = repo.get_slide(slide_id)
             if slide is None:
                 raise ValueError(f"Slide {slide_id} not found")
 
             # 使用 setattr 动态设置属性
             if hasattr(slide, property_name):
                 setattr(slide, property_name, property_value)
-                repo.update(slide)
+                repo.save_slide(slide)
             else:
                 raise AttributeError(f"Slide has no attribute '{property_name}'")
 
@@ -250,7 +264,7 @@ class PresentationBatchOperations:
 
         # 提交事务
         if result.any_succeeded:
-            self.uow.commit()
+            self.uow.flush()
 
         return result
 
@@ -269,19 +283,25 @@ class PresentationBatchOperations:
         Returns:
             批量操作结果
         """
-        from archium.infrastructure.database.repositories import SlideRepository
+        from archium.infrastructure.database.presentation_repositories import (
+            PresentationRepository,
+        )
 
-        repo = SlideRepository(self.uow.session)
+        repo = PresentationRepository(self.uow.session)
 
         def delete_slide(slide_id: UUID) -> None:
             """删除单个页面。"""
             if soft_delete:
-                slide = repo.get(slide_id)
-                if slide:
-                    slide.deleted = True
-                    repo.update(slide)
+                # SlideSpec has no soft-delete flag; mark for revision instead.
+                from archium.domain.enums import SlideStatus
+
+                slide = repo.get_slide(slide_id)
+                if slide is None:
+                    raise ValueError(f"Slide {slide_id} not found")
+                slide.status = SlideStatus.NEEDS_REVISION
+                repo.save_slide(slide)
             else:
-                repo.delete(slide_id)
+                repo.delete_slide(slide_id)
 
         result = BatchOperationService.execute_batch(
             slide_ids,
@@ -290,26 +310,21 @@ class PresentationBatchOperations:
         )
 
         if result.any_succeeded:
-            self.uow.commit()
+            self.uow.flush()
 
         return result
 
     def _get_failed_slides(self, presentation_id: UUID) -> list:
         """获取失败的页面列表。"""
-        from archium.infrastructure.database.repositories import SlideRepository
+        from archium.domain.enums import SlideStatus
+        from archium.infrastructure.database.presentation_repositories import (
+            PresentationRepository,
+        )
 
-        repo = SlideRepository(self.uow.session)
+        repo = PresentationRepository(self.uow.session)
 
-        # 查询所有属于该汇报且状态为失败的页面
-        slides = repo.list_by_presentation(presentation_id)
-        failed = [
-            slide
-            for slide in slides
-            if hasattr(slide, "generation_status")
-            and slide.generation_status == "failed"
-        ]
-
-        return failed
+        slides = repo.list_slides(presentation_id)
+        return [slide for slide in slides if slide.status == SlideStatus.NEEDS_REVISION]
 
 
 class OutlineBatchOperations:

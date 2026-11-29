@@ -283,6 +283,9 @@ def _render_queue_row(row, project_id: UUID, presentation_id: UUID, show_actions
     title = (row.title or f"第 {row.order + 1} 页").strip()
 
     # 确定状态类型
+    from archium.ui.components.enhanced_ui import StatusType
+
+    status_type: StatusType
     if row.severity == "error":
         status_type = "error"
     elif row.severity == "warn":

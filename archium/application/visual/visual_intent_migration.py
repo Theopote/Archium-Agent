@@ -184,7 +184,7 @@ class VisualIntentMigrationService:
         preset = ARCHETYPE_PRESETS.get(archetype)
         if preset:
             # Customize based on intent data
-            overrides = {}
+            overrides: dict[str, object] = {}
 
             # Adjust based on density_level
             if hasattr(intent, "density_level"):
@@ -197,7 +197,7 @@ class VisualIntentMigrationService:
 
             # Adjust based on reading_order
             if intent.reading_order:
-                overrides["visual_hierarchy"] = intent.reading_order[:4]
+                overrides["visual_hierarchy"] = list(intent.reading_order[:4])
 
             return preset.model_copy(update=overrides)
 

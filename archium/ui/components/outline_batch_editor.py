@@ -76,7 +76,7 @@ def _render_section_batch_editor(outline) -> None:
         key="batch_section_property",
     )
 
-    new_value = None
+    new_value: str | int | bool | None = None
 
     if "页面类型" in property_type:
         new_value = st.selectbox(
@@ -85,15 +85,17 @@ def _render_section_batch_editor(outline) -> None:
             key="batch_section_category",
         )
     elif "页数" in property_type:
-        new_value = st.number_input(
-            "新页数",
-            min_value=1,
-            max_value=20,
-            value=3,
-            key="batch_section_count",
+        new_value = int(
+            st.number_input(
+                "新页数",
+                min_value=1,
+                max_value=20,
+                value=3,
+                key="batch_section_count",
+            )
         )
     elif "是否必需" in property_type:
-        new_value = st.checkbox("必需", value=True, key="batch_section_required")
+        new_value = bool(st.checkbox("必需", value=True, key="batch_section_required"))
 
     # 执行批量修改
     if st.button(

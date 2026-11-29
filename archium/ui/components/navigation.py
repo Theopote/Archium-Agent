@@ -175,7 +175,8 @@ def get_current_stage_from_session() -> str | None:
     """从 session state 获取当前阶段。"""
     # 尝试从不同的 session key 推断当前阶段
     if st.session_state.get("current_flow_stage"):
-        return st.session_state.current_flow_stage
+        stage = st.session_state.current_flow_stage
+        return stage if isinstance(stage, str) else str(stage)
 
     # 可以根据当前页面路径推断
     # 这里返回 None，让调用者显式传入

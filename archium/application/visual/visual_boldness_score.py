@@ -225,7 +225,7 @@ class VisualBoldnessScorer:
         # Bonus if composition declares generous whitespace strategy
         if composition and composition.white_space == WhiteSpaceStrategy.GENEROUS:
             base_score = min(100.0, base_score + 20.0)
-        elif composition and composition.white_space == WhiteSpaceStrategy.MINIMAL:
+        elif composition and composition.white_space == WhiteSpaceStrategy.COMPACT:
             base_score = max(0.0, base_score - 20.0)
 
         return base_score
@@ -266,20 +266,19 @@ class VisualBoldnessScorer:
 
         # 2. Composition strategy tension
         if composition:
-            if composition.tension == VisualTension.HIGH:
+            if composition.tension == VisualTension.DYNAMIC:
                 tension_score += 30.0
-            elif composition.tension == VisualTension.DYNAMIC:
+            elif composition.tension == VisualTension.ASYMMETRIC:
                 tension_score += 20.0
-            elif composition.tension == VisualTension.BALANCED:
+            elif composition.tension == VisualTension.SYMMETRIC:
                 tension_score += 10.0
-            # CALM adds 0
+            # STATIC adds 0
 
         # 3. Reading path dynamism
         if composition:
             if composition.reading_path in (
-                ReadingPathType.DIAGONAL,
-                ReadingPathType.SPIRAL,
-                ReadingPathType.SCATTERED,
+                ReadingPathType.FOCAL_RADIAL,
+                ReadingPathType.LAYERED,
             ):
                 tension_score += 30.0
             elif composition.reading_path == ReadingPathType.Z_PATTERN:

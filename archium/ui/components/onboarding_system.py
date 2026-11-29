@@ -32,7 +32,7 @@ class GuideStep:
     icon: str
     page: str  # 对应的页面
     action: str | None = None  # 可执行的操作
-    tips: list[str] = None  # 提示信息
+    tips: list[str] | None = None  # 提示信息
 
 
 # 新手引导流程

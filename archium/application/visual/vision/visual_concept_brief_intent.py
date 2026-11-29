@@ -73,7 +73,9 @@ def apply_visual_concept_brief_to_intent(
         updates["hero_asset_id"] = brief.asset_id
     if not (intent.emotional_tone or "").strip() and brief.atmosphere.strip():
         updates["emotional_tone"] = brief.atmosphere.strip()[:200]
-    if not (intent.composition_strategy or "").strip() and brief.composition_intent.strip():
+    strategy = intent.composition_strategy
+    strategy_text = strategy if isinstance(strategy, str) else ""
+    if not strategy_text.strip() and brief.composition_intent.strip():
         updates["composition_strategy"] = brief.composition_intent.strip()[:500]
     if not updates:
         return intent

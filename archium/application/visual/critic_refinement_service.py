@@ -30,6 +30,7 @@ from archium.domain.visual.critic_refinement import (
 from archium.domain.visual.layout import LayoutPlan
 from archium.domain.visual.render_scene import (
     ImageNode,
+    RenderNode,
     RenderScene,
     ShapeNode,
     TextNode,
@@ -272,7 +273,7 @@ class CriticRefinementService:
         action_type: VisualRefinementActionType,
     ) -> str | None:
         if action_type == VisualRefinementActionType.BOOST_TITLE_SCALE:
-            node = next(
+            title_node = next(
                 (
                     n
                     for n in scene.nodes
@@ -280,9 +281,9 @@ class CriticRefinementService:
                 ),
                 None,
             )
-            return node.id if node else None
+            return title_node.id if title_node else None
         if action_type == VisualRefinementActionType.ENLARGE_HERO:
-            node = next(
+            hero_node = next(
                 (
                     n
                     for n in scene.nodes
@@ -295,14 +296,16 @@ class CriticRefinementService:
                 ),
                 None,
             )
-            if node is None:
-                node = next((n for n in scene.nodes if isinstance(n, ImageNode)), None)
-            return node.id if node else None
+            if hero_node is None:
+                hero_node = next(
+                    (n for n in scene.nodes if isinstance(n, ImageNode)), None
+                )
+            return hero_node.id if hero_node else None
         if action_type in {
             VisualRefinementActionType.SOFTEN_SECONDARY_TEXT,
             VisualRefinementActionType.TRIM_BODY_BOX,
         }:
-            node = next(
+            body_node = next(
                 (
                     n
                     for n in scene.nodes
@@ -310,7 +313,7 @@ class CriticRefinementService:
                 ),
                 None,
             )
-            return node.id if node else None
+            return body_node.id if body_node else None
         if action_type == VisualRefinementActionType.FIX_TEXT_CONTRAST:
             return None
         return None
@@ -514,12 +517,11 @@ class CriticRefinementService:
         )
 
     @staticmethod
-    def _replace_node(scene: RenderScene, updated: object) -> None:
-        node_id = getattr(updated, "id", None)
+    def _replace_node(scene: RenderScene, updated: RenderNode) -> None:
         nodes = list(scene.nodes)
         for index, node in enumerate(nodes):
-            if getattr(node, "id", None) == node_id:
-                nodes[index] = updated  # type: ignore[assignment]
+            if node.id == updated.id:
+                nodes[index] = updated
                 break
         object.__setattr__(scene, "nodes", nodes)
 

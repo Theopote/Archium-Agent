@@ -92,10 +92,10 @@ class BackgroundJobWorker:
                     ) from exc
             return resolved
 
-        resolved = resolve_under(project_root, raw_path)
-        if resolved is None:
+        sandboxed = resolve_under(project_root, raw_path)
+        if sandboxed is None:
             raise ValueError(f"document path escapes project storage: {raw_path}")
-        return resolved
+        return sandboxed
 
     def _handle_document_analyze(self, job: BackgroundJob) -> dict[str, object]:
         raw_path = str(job.payload.get("path") or job.payload.get("file_path") or "").strip()

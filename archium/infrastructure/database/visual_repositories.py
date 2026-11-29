@@ -129,6 +129,27 @@ class VisualIntentRepository:
         orm = self._session.scalars(stmt).first()
         return visual_mappers.visual_intent_to_domain(orm) if orm else None
 
+    def list_all(self) -> list[VisualIntent]:
+        stmt = select(VisualIntentORM).order_by(VisualIntentORM.updated_at.desc())
+        return [
+            visual_mappers.visual_intent_to_domain(row)
+            for row in self._session.scalars(stmt)
+        ]
+
+    def list_by_presentation(self, presentation_id: UUID) -> list[VisualIntent]:
+        from archium.infrastructure.database.presentation_models import SlideORM
+
+        stmt = (
+            select(VisualIntentORM)
+            .join(SlideORM, SlideORM.id == VisualIntentORM.slide_id)
+            .where(SlideORM.presentation_id == presentation_id)
+            .order_by(VisualIntentORM.updated_at.desc())
+        )
+        return [
+            visual_mappers.visual_intent_to_domain(row)
+            for row in self._session.scalars(stmt)
+        ]
+
 
 class LayoutPlanRepository:
     def __init__(self, session: Session) -> None:

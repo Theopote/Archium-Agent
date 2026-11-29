@@ -18,14 +18,11 @@ from archium.domain.visual.render_scene import (
 WARNING_TAG = "text_contrast:enforced"
 
 
-def apply_text_background_contrast_to_scene(scene: object) -> object:
+def apply_text_background_contrast_to_scene(scene: RenderScene) -> RenderScene:
     """Force TextNode colors to meet role-based contrast vs page background.
 
     Safe to call multiple times: only patches nodes that still fail.
     """
-    if not isinstance(scene, RenderScene):
-        return scene
-
     bg = getattr(scene.background, "color", None) or "#FFFFFF"
     nodes: list[object] = []
     fixed = 0

@@ -38,7 +38,7 @@ class QuickAction:
     icon: str
     action: Callable
     category: str = "常用"
-    keywords: list[str] = None
+    keywords: list[str] | None = None
 
 
 # 预定义的全局快捷键

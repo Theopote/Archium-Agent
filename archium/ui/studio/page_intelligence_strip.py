@@ -54,7 +54,9 @@ def build_page_intelligence(
     if strategy is not None and not strategy.is_empty():
         visual_language = (strategy.graphic_language or strategy.recommended_diagram or "").strip()
     if not visual_language and intent is not None:
-        visual_language = (intent.composition_strategy or intent.emotional_tone or "").strip()
+        strategy = intent.composition_strategy
+        strategy_text = strategy if isinstance(strategy, str) else ""
+        visual_language = (strategy_text or intent.emotional_tone or "").strip()
 
     layout_family = ""
     plan = slide_snapshot.layout_plan

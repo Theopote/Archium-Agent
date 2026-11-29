@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal, cast
 
 from archium.application.visual.typography_composition import infer_typography_page_kind
 from archium.domain.visual.visual_concept import VisualMetaphor
@@ -19,8 +19,17 @@ if TYPE_CHECKING:
     from archium.domain.slide import SlideSpec
     from archium.domain.visual.layout import LayoutPlan
     from archium.domain.visual.page_direction import PageDirection
+    from archium.domain.visual.render_scene import RenderScene
     from archium.domain.visual.visual_concept import VisualConcept
     from archium.domain.visual.visual_intent import VisualIntent
+
+_StrokeDash = Literal["solid", "dash", "dot"]
+
+
+def _stroke_dash(value: str) -> _StrokeDash:
+    if value in {"solid", "dash", "dot"}:
+        return cast(_StrokeDash, value)
+    return "solid"
 
 
 _METAPHOR_MOTIF: dict[VisualMetaphor, MotifType] = {
@@ -177,12 +186,12 @@ def merge_motif_into_primitives(
 
 
 def apply_graphic_motif_to_scene(
-    scene: object,
+    scene: RenderScene,
     motif: GraphicMotif | None,
     *,
     color_story: object | None = None,
     accent_hex: str | None = None,
-) -> object:
+) -> RenderScene:
     """Materialize motif geometry on RenderScene when LayoutPlan lacked vl_motif_*.
 
     Idempotent: skips if motif nodes already present (from plan inject or prior apply).
@@ -430,7 +439,7 @@ def apply_graphic_motif_to_scene(
                     fill_color=stroke_hex if motif.marker.fill_token and marker_shape == "square" else None,
                     stroke_color=stroke_hex,
                     stroke_width=max(0.75, motif.stroke.width_pt),
-                    stroke_dash=motif.stroke.dash if motif.stroke.dash in {"solid", "dash", "dot"} else "solid",
+                    stroke_dash=_stroke_dash(motif.stroke.dash),
                 )
                 refresh_freeform_geometry(marker_ff)
                 nodes.append(marker_ff)
@@ -501,7 +510,7 @@ def apply_graphic_motif_to_scene(
                     routing="elbow" if motif.motif_type == MotifType.FLOW_NODES else "straight",
                     stroke_color=stroke_hex,
                     stroke_width=max(0.75, motif.stroke.width_pt),
-                    stroke_dash=motif.stroke.dash if motif.stroke.dash in {"solid", "dash", "dot"} else "solid",
+                    stroke_dash=_stroke_dash(motif.stroke.dash),
                     arrow_start=False,
                     arrow_end=True,
                     label="" if motif.motif_type != MotifType.PATH_SEQUENCE else f"{index + 1:02d}",
@@ -526,7 +535,7 @@ def apply_graphic_motif_to_scene(
                     fill_color=None,
                     stroke_color=stroke_hex,
                     stroke_width=max(0.5, motif.stroke.width_pt * 0.75),
-                    stroke_dash=motif.stroke.dash if motif.stroke.dash in {"solid", "dash", "dot"} else "solid",
+                    stroke_dash=_stroke_dash(motif.stroke.dash),
                 )
                 refresh_freeform_geometry(freeform)
                 nodes.append(freeform)
@@ -562,7 +571,7 @@ def apply_graphic_motif_to_scene(
                 fill_color=None,
                 stroke_color=stroke_hex,
                 stroke_width=motif.stroke.width_pt,
-                stroke_dash=motif.stroke.dash if motif.stroke.dash in {"solid", "dash", "dot"} else "solid",
+                stroke_dash=_stroke_dash(motif.stroke.dash),
             )
             refresh_freeform_geometry(freeform)
             nodes.append(freeform)

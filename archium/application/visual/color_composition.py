@@ -22,6 +22,7 @@ if TYPE_CHECKING:
     from archium.domain.visual.design_system import DesignSystem
     from archium.domain.visual.layout import LayoutPlan
     from archium.domain.visual.page_direction import PageDirection
+    from archium.domain.visual.render_scene import RenderScene
     from archium.domain.visual.visual_intent import VisualIntent
 
 
@@ -228,9 +229,9 @@ def resolve_color_composition(
 
 
 def apply_color_composition_to_scene(
-    scene: object,
+    scene: RenderScene,
     composition: ColorComposition | None,
-) -> object:
+) -> RenderScene:
     """Mutate RenderScene background + title/ghost colors for page color recipes."""
     from archium.domain.visual.render_scene import (
         BackgroundStyle,
