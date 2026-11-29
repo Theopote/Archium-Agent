@@ -20,7 +20,7 @@ from archium.domain.visual.composition_strategy import (
     WhiteSpaceStrategy,
     suggest_strategy_for_content,
 )
-from archium.domain.visual.enums import LayoutFamily, VisualContentType
+from archium.domain.visual.enums import VisualContentType
 from archium.domain.visual.page_type import (
     PageType,
     infer_page_type_from_layout_family,

@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import uuid
+from typing import TYPE_CHECKING
 
 from sqlalchemy import JSON, ForeignKey, Integer, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from archium.infrastructure.database.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
+
+if TYPE_CHECKING:
+    from archium.infrastructure.database.models import ProjectORM
 
 
 class CulturalNarrativePlanORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
@@ -24,7 +28,7 @@ class CulturalNarrativePlanORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         String(200), nullable=False, default="project-cultural-narrative"
     )
 
-    project: Mapped["ProjectORM"] = relationship(back_populates="cultural_narratives")
+    project: Mapped[ProjectORM] = relationship(back_populates="cultural_narratives")
 
 
 class RenovationIssueMapORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
@@ -41,7 +45,7 @@ class RenovationIssueMapORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         String(200), nullable=False, default="project-renovation-issue-map"
     )
 
-    project: Mapped["ProjectORM"] = relationship(back_populates="renovation_issue_maps")
+    project: Mapped[ProjectORM] = relationship(back_populates="renovation_issue_maps")
 
 
 class ReferenceStyleProfileORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
@@ -58,5 +62,5 @@ class ReferenceStyleProfileORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         String(200), nullable=False, default="project-reference-style-profile"
     )
 
-    project: Mapped["ProjectORM"] = relationship(back_populates="reference_style_profiles")
+    project: Mapped[ProjectORM] = relationship(back_populates="reference_style_profiles")
 

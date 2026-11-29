@@ -68,7 +68,6 @@ def render_studio_quick_actions(
     presentation_id,
 ) -> None:
     """渲染快速操作面板。"""
-    from archium.ui.components.enhanced_ui import render_action_card
 
     st.markdown("### 快速操作")
 

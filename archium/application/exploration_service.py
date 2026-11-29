@@ -43,6 +43,7 @@ from archium.infrastructure.llm.concept_direction_schemas import (
     ConceptDirectionDraft,
 )
 from archium.infrastructure.llm.idea_seed_schemas import IdeaSeedDraft
+from archium.logging import get_logger
 from archium.prompts.concept_direction import (
     CONCEPT_DIRECTION_SYSTEM_PROMPT,
     build_exploration_direction_user_prompt,
@@ -57,7 +58,6 @@ from archium.prompts.idea_seed import (
 from archium.prompts.idea_seed import (
     PROMPT_VERSION as IDEA_SEED_PROMPT_VERSION,
 )
-from archium.logging import get_logger
 
 MAX_DIRECTIONS = 3
 MIN_DIRECTIONS = 2
@@ -707,7 +707,9 @@ class ExplorationService:
                 self._session, project_id
             )
             if not research_summaries:
-                from archium.infrastructure.database.knowledge_repositories import ProjectKnowledgeRepository
+                from archium.infrastructure.database.knowledge_repositories import (
+                    ProjectKnowledgeRepository,
+                )
 
                 for item in ProjectKnowledgeRepository(self._session).list_by_project(
                     project_id

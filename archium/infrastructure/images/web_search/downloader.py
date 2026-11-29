@@ -99,7 +99,7 @@ def _read_limited(response: object, *, max_bytes: int) -> bytes:
     """Read at most ``max_bytes`` (+1 to detect overflow) from a file-like response."""
     chunks: list[bytes] = []
     total = 0
-    read = getattr(response, "read")
+    read = response.read
     while True:
         chunk = cast(bytes, read(64 * 1024))
         if not chunk:

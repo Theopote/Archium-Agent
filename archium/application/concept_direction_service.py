@@ -31,6 +31,7 @@ from archium.infrastructure.llm.concept_direction_schemas import (
     ConceptDirectionBatchDraft,
     ConceptDirectionDraft,
 )
+from archium.logging import get_logger
 from archium.prompts.concept_direction import (
     CONCEPT_DIRECTION_SYSTEM_PROMPT,
     build_concept_direction_user_prompt,
@@ -38,7 +39,6 @@ from archium.prompts.concept_direction import (
 from archium.prompts.concept_direction import (
     PROMPT_VERSION as CONCEPT_PROMPT_VERSION,
 )
-from archium.logging import get_logger
 
 MAX_DIRECTIONS = 3
 MIN_DIRECTIONS = 2
@@ -582,7 +582,9 @@ class ConceptDirectionService:
                 self._session, project_id
             )
             if not research_summaries:
-                from archium.infrastructure.database.knowledge_repositories import ProjectKnowledgeRepository
+                from archium.infrastructure.database.knowledge_repositories import (
+                    ProjectKnowledgeRepository,
+                )
 
                 for item in ProjectKnowledgeRepository(self._session).list_by_project(
                     project_id

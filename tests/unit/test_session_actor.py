@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pytest
-
 from archium.domain.access import LOCAL_ACTOR_ID
 from archium.ui import session_actor as actor_mod
 

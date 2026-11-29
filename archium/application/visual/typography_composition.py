@@ -415,13 +415,11 @@ def should_compose_element(
         TypographyPageKind.DEFAULT,
     }:
         return True
-    if role == LayoutElementRole.LEAD_STATEMENT and page_kind in {
+    return role == LayoutElementRole.LEAD_STATEMENT and page_kind in {
         TypographyPageKind.COVER,
         TypographyPageKind.THESIS,
         TypographyPageKind.CLOSING,
-    }:
-        return True
-    return False
+    }
 
 
 def _compose_split_keyword(

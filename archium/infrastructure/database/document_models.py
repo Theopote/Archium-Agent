@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import uuid
+from typing import TYPE_CHECKING
 
 from sqlalchemy import JSON, ForeignKey, Integer, String, Text, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from archium.infrastructure.database.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
+
+if TYPE_CHECKING:
+    from archium.infrastructure.database.models import ProjectORM
 
 
 class SourceDocumentORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
@@ -27,7 +31,7 @@ class SourceDocumentORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     processing_status: Mapped[str] = mapped_column(String(30), nullable=False, default="pending")
     metadata_json: Mapped[dict[str, object]] = mapped_column("metadata", JSON, default=dict)
 
-    project: Mapped["ProjectORM"] = relationship(back_populates="documents")
+    project: Mapped[ProjectORM] = relationship(back_populates="documents")
     chunks: Mapped[list[DocumentChunkORM]] = relationship(
         back_populates="document",
         cascade="all, delete-orphan",

@@ -1190,7 +1190,29 @@ def llm_trace_orm_to_dataclass(orm: LLMTraceORM) -> LLMTrace:
     )
 
 # Aggregate splits (compat re-exports)
-from archium.infrastructure.database.presentation_mappers import (  # noqa: E402
+from archium.infrastructure.database.access_mappers import (  # noqa: E402, F401
+    project_invite_to_domain,
+    project_invite_to_orm,
+    project_member_to_domain,
+    project_member_to_orm,
+)
+from archium.infrastructure.database.job_mappers import (  # noqa: E402, F401
+    artifact_job_to_domain,
+    artifact_job_to_orm,
+    background_job_to_domain,
+    background_job_to_orm,
+)
+from archium.infrastructure.database.knowledge_mappers import (  # noqa: E402, F401
+    architecture_case_to_domain,
+    architecture_case_to_orm,
+    confirmed_knowledge_edge_to_domain,
+    confirmed_knowledge_edge_to_orm,
+    project_fact_to_domain,
+    project_fact_to_orm,
+    project_knowledge_item_to_domain,
+    project_knowledge_item_to_orm,
+)
+from archium.infrastructure.database.presentation_mappers import (  # noqa: E402, F401
     chapter_to_domain,
     chapter_to_orm,
     outline_plan_to_domain,
@@ -1203,26 +1225,4 @@ from archium.infrastructure.database.presentation_mappers import (  # noqa: E402
     slide_to_orm,
     storyline_to_domain,
     storyline_to_orm,
-)
-from archium.infrastructure.database.knowledge_mappers import (  # noqa: E402
-    architecture_case_to_domain,
-    architecture_case_to_orm,
-    confirmed_knowledge_edge_to_domain,
-    confirmed_knowledge_edge_to_orm,
-    project_fact_to_domain,
-    project_fact_to_orm,
-    project_knowledge_item_to_domain,
-    project_knowledge_item_to_orm,
-)
-from archium.infrastructure.database.access_mappers import (  # noqa: E402
-    project_invite_to_domain,
-    project_invite_to_orm,
-    project_member_to_domain,
-    project_member_to_orm,
-)
-from archium.infrastructure.database.job_mappers import (  # noqa: E402
-    artifact_job_to_domain,
-    artifact_job_to_orm,
-    background_job_to_domain,
-    background_job_to_orm,
 )

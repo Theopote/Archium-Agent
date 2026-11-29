@@ -2,17 +2,16 @@
 
 from __future__ import annotations
 
-from archium.application.best_effort import log_best_effort
-from archium.logging import get_logger
 import json
 from pathlib import Path
 from uuid import UUID
 
+from archium.application.best_effort import log_best_effort
 from archium.application.human_visual_review_service import HumanVisualReviewService
 from archium.application.unit_of_work import SessionLike, session_of
 from archium.config.settings import Settings, get_settings
 from archium.domain.visual.benchmark import HumanVisualReview
-
+from archium.logging import get_logger
 
 logger = get_logger(__name__, operation='studio_human_review')
 

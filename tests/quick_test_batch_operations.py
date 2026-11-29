@@ -6,7 +6,7 @@
 
 import sys
 from pathlib import Path
-from unittest.mock import Mock, MagicMock
+from unittest.mock import Mock
 
 # 添加项目路径
 sys.path.insert(0, str(Path(__file__).parent.parent))

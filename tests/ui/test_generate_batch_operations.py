@@ -9,22 +9,20 @@ Generate 页面批量操作集成测试
 - 错误反馈和用户交互
 """
 
-import pytest
-from unittest.mock import Mock, MagicMock, patch, call
-import streamlit as st
-from typing import List
+from unittest.mock import MagicMock, Mock, patch
 
-from archium.ui.pages.flow.generate import (
-    _handle_batch_retry_failed,
-    _handle_skip_failed_slides,
-)
+import pytest
+import streamlit as st
+from archium.application.batch_operations import BatchOperationResult
 from archium.domain.models import (
     Presentation,
     PresentationSlide,
     SlideStatus,
 )
-from archium.application.batch_operations import BatchOperationResult
-
+from archium.ui.pages.flow.generate import (
+    _handle_batch_retry_failed,
+    _handle_skip_failed_slides,
+)
 
 # ==================== Fixtures ====================
 

@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import uuid
+from typing import TYPE_CHECKING
 
 from sqlalchemy import JSON, Boolean, Float, ForeignKey, Index, String, Text, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from archium.infrastructure.database.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
+
+if TYPE_CHECKING:
+    from archium.infrastructure.database.models import ProjectORM
 
 
 class ProjectFactORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
@@ -32,7 +36,7 @@ class ProjectFactORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         "source_citations", JSON, default=list
     )
 
-    project: Mapped["ProjectORM"] = relationship(back_populates="facts")
+    project: Mapped[ProjectORM] = relationship(back_populates="facts")
 
 
 class ProjectKnowledgeItemORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
@@ -57,7 +61,7 @@ class ProjectKnowledgeItemORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         "design_knowledge", JSON, nullable=True
     )
 
-    project: Mapped["ProjectORM"] = relationship(back_populates="knowledge_items")
+    project: Mapped[ProjectORM] = relationship(back_populates="knowledge_items")
 
 
 class ArchitectureCaseORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):

@@ -348,8 +348,8 @@ def _inject_graphic_motif(
     budget: VisualBudget,
 ) -> list[LayoutElement]:
     """Materialize motif strokes/markers as sparse decoration geometry."""
-    from archium.domain.visual.visual_language.graphic_motif import MotifType
     from archium.domain.visual.visual_language.color_story import NAMED_SWATCHES
+    from archium.domain.visual.visual_language.graphic_motif import MotifType
 
     motif = language.graphic_motif
     if motif is None or motif.max_marks <= 0:
@@ -374,26 +374,29 @@ def _inject_graphic_motif(
     marks = 0
     max_marks = min(motif.max_marks, max(1, budget.decorative_lines + 1))
 
-    if motif.motif_type in {MotifType.QUIET_RULE, MotifType.SECTION_CUT} and title is not None:
-        if not any(el.id == "vl_motif_title_rule" for el in out):
-            out.append(
-                LayoutElement(
-                    id="vl_motif_title_rule",
-                    role=LayoutElementRole.DECORATION,
-                    content_type=LayoutContentType.SHAPE,
-                    x=title.x,
-                    y=title.y + title.height + 0.05,
-                    width=min(2.6, title.width * 0.4),
-                    height=max(0.012, motif.stroke.width_pt / 72.0),
-                    z_index=max(0, title.z_index - 1),
-                    fill_color=stroke_hex,
-                    stroke_color=stroke_hex,
-                    stroke_width=0,
-                    opacity=motif.stroke.opacity,
-                    layer_role=SceneLayerRole.DECORATION.value,
-                )
+    if (
+        motif.motif_type in {MotifType.QUIET_RULE, MotifType.SECTION_CUT}
+        and title is not None
+        and not any(el.id == "vl_motif_title_rule" for el in out)
+    ):
+        out.append(
+            LayoutElement(
+                id="vl_motif_title_rule",
+                role=LayoutElementRole.DECORATION,
+                content_type=LayoutContentType.SHAPE,
+                x=title.x,
+                y=title.y + title.height + 0.05,
+                width=min(2.6, title.width * 0.4),
+                height=max(0.012, motif.stroke.width_pt / 72.0),
+                z_index=max(0, title.z_index - 1),
+                fill_color=stroke_hex,
+                stroke_color=stroke_hex,
+                stroke_width=0,
+                opacity=motif.stroke.opacity,
+                layer_role=SceneLayerRole.DECORATION.value,
             )
-            marks += 1
+        )
+        marks += 1
 
     if motif.motif_type == MotifType.AXIS_GRID and marks < max_marks:
         out.append(

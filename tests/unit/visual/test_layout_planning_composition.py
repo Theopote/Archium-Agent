@@ -1,7 +1,5 @@
 """Tests for PageType + CompositionStrategy integration in layout planning."""
 
-import pytest
-from uuid import uuid4
 
 from archium.domain.visual.composition_strategy import (
     CompositionAxis,
@@ -14,9 +12,7 @@ from archium.domain.visual.composition_strategy import (
     WhiteSpaceStrategy,
 )
 from archium.domain.visual.enums import LayoutFamily
-from archium.domain.visual.page_type import PageType
 from archium.infrastructure.layout.layout_family_registry import (
-    LayoutFamilyRegistry,
     get_layout_family_registry,
 )
 

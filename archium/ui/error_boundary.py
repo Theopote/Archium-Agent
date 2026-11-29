@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import logging
-from typing import Callable, Any
+from collections.abc import Callable
 from functools import wraps
+from typing import Any
 
 import streamlit as st
-
-from archium.ui.components.enhanced_ui import render_error_message
 
 logger = logging.getLogger(__name__)
 

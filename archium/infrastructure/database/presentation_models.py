@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime
 import uuid
+from typing import TYPE_CHECKING
 
 from sqlalchemy import JSON, DateTime, ForeignKey, Index, Integer, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -14,6 +15,10 @@ from archium.infrastructure.database.base import (
     UUIDPrimaryKeyMixin,
     utc_now,
 )
+
+if TYPE_CHECKING:
+    from archium.infrastructure.database.models import ProjectORM
+    from archium.infrastructure.database.review_models import ReviewIssueORM
 
 
 class PresentationORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
@@ -37,7 +42,7 @@ class PresentationORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         nullable=True,
     )
 
-    project: Mapped["ProjectORM"] = relationship(back_populates="presentations")
+    project: Mapped[ProjectORM] = relationship(back_populates="presentations")
     briefs: Mapped[list[PresentationBriefORM]] = relationship(
         back_populates="presentation",
         cascade="all, delete-orphan",
@@ -54,7 +59,7 @@ class PresentationORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         back_populates="presentation",
         cascade="all, delete-orphan",
     )
-    review_issues: Mapped[list["ReviewIssueORM"]] = relationship(
+    review_issues: Mapped[list[ReviewIssueORM]] = relationship(
         back_populates="presentation",
         cascade="all, delete-orphan",
     )

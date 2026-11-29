@@ -4,11 +4,12 @@ Project Genesis 页面增强组件
 改进评估结果的展示，使信息更清晰、更易理解
 """
 
+from typing import Any
+
 import streamlit as st
-from typing import List, Dict, Any, Optional
 
 
-def render_knowledge_state_card(state_data: Dict[str, Any]) -> None:
+def render_knowledge_state_card(state_data: dict[str, Any]) -> None:
     """
     渲染知识状态卡片 - 使用标签页分组展示
 
@@ -23,10 +24,7 @@ def render_knowledge_state_card(state_data: Dict[str, Any]) -> None:
 
     # 计算知识完整度
     total_items = len(known) + len(unknown)
-    if total_items > 0:
-        completeness = len(known) / total_items
-    else:
-        completeness = 0.5
+    completeness = len(known) / total_items if total_items > 0 else 0.5
 
     # 总览卡片
     col1, col2, col3 = st.columns(3)
@@ -82,7 +80,7 @@ def render_knowledge_state_card(state_data: Dict[str, Any]) -> None:
         st.caption("根据当前项目信息，推荐以下行动：")
 
 
-def render_project_context_card(context_data: Optional[Dict[str, Any]]) -> None:
+def render_project_context_card(context_data: dict[str, Any] | None) -> None:
     """
     渲染项目上下文卡片 - 更清晰的展示项目阶段和推荐工作流
 
@@ -168,7 +166,7 @@ def render_genesis_summary_header(
 
 
 def render_next_actions_grouped(
-    actions: List[Dict[str, Any]],
+    actions: list[dict[str, Any]],
     project_id: str
 ) -> None:
     """
@@ -235,7 +233,7 @@ def render_next_actions_grouped(
                 with col2:
                     if st.button("执行", key=f"action_{action_type}_{i}"):
                         # 这里会触发行动执行
-                        st.session_state[f"genesis_action_clicked"] = action
+                        st.session_state["genesis_action_clicked"] = action
                         st.rerun()
 
                 if i < len(group_actions) - 1:
@@ -243,7 +241,7 @@ def render_next_actions_grouped(
 
 
 def render_starter_draft_status(
-    starter_data: Dict[str, Any],
+    starter_data: dict[str, Any],
     presentation_id: str
 ) -> None:
     """
@@ -340,7 +338,7 @@ def render_starter_draft_status(
 def render_enhanced_assessment_card(
     project_id: str,
     project_name: str,
-    assessment_payload: Dict[str, Any]
+    assessment_payload: dict[str, Any]
 ) -> None:
     """
     渲染增强版的评估结果卡片 - 整合所有改进

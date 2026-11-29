@@ -28,7 +28,6 @@ from archium.ui.workspace_service import list_project_presentations
 def _handle_batch_retry_failed(presentation_id: UUID) -> None:
     """处理批量重试失败页面。"""
     from archium.application.batch_operations import PresentationBatchOperations
-    from archium.ui.components.enhanced_ui import render_status_indicator
 
     with st.spinner("正在批量重试失败页面..."):
         try:
@@ -201,7 +200,7 @@ def _render_project_context_readiness(project_id: UUID) -> None:
 
 
 def _render_queue_summary(metrics: GenerateQueueMetrics) -> None:
-    from archium.ui.components.enhanced_ui import render_quick_stats, render_progress_card
+    from archium.ui.components.enhanced_ui import render_progress_card
 
     # 显示进度条
     render_progress_card(
@@ -217,7 +216,6 @@ def _render_queue_summary(metrics: GenerateQueueMetrics) -> None:
 
 def _render_page_queue(project_id: UUID, presentation_id: UUID) -> bool:
     """Return True when any attention rows exist."""
-    from archium.ui.components.enhanced_ui import render_status_indicator
 
     board = load_page_status_board(presentation_id)
     metrics = metrics_from_board(board)
@@ -257,7 +255,7 @@ def _render_page_queue(project_id: UUID, presentation_id: UUID) -> bool:
 
     # 显示失败页面（优先）
     if failed_rows:
-        st.markdown("**❌ 需要处理（{}）**".format(len(failed_rows)))
+        st.markdown(f"**❌ 需要处理（{len(failed_rows)}）**")
         for row in failed_rows:
             _render_queue_row(row, project_id, presentation_id, show_actions=True)
         st.markdown("")
@@ -388,8 +386,8 @@ def _render_starter_content_banner(project_id: UUID) -> None:
 
 def render() -> None:
     from archium.ui.components.navigation import (
-        render_workflow_progress_indicator,
         render_stage_navigation_hint,
+        render_workflow_progress_indicator,
         set_current_stage,
     )
 

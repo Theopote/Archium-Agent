@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import html
-from typing import Literal, Callable
-from uuid import UUID
+from collections.abc import Callable
+from typing import Literal
 
 import streamlit as st
 
@@ -46,9 +46,10 @@ def render_error_message(
         with st.expander("技术细节", expanded=False):
             st.code(error_msg, language="text")
 
-    if action_label and on_action:
-        if st.button(action_label, key=f"error_action_{hash(error_msg)}"):
-            on_action()
+    if action_label and on_action and st.button(
+        action_label, key=f"error_action_{hash(error_msg)}"
+    ):
+        on_action()
 
 
 def _translate_error(error_msg: str) -> str:
@@ -261,14 +262,13 @@ def render_action_card(
 
             st.caption(description)
 
-            if on_click:
-                if st.button(
-                    button_label,
-                    key=key or f"action_{hash(title)}",
-                    disabled=disabled,
-                    use_container_width=True,
-                ):
-                    on_click()
+            if on_click and st.button(
+                button_label,
+                key=key or f"action_{hash(title)}",
+                disabled=disabled,
+                use_container_width=True,
+            ):
+                on_click()
 
 
 # ============================================================================
@@ -321,6 +321,6 @@ def render_quick_stats(stats: dict[str, str | int]) -> None:
     """快速统计数据显示。"""
     cols = st.columns(len(stats))
 
-    for col, (label, value) in zip(cols, stats.items()):
+    for col, (label, value) in zip(cols, stats.items(), strict=True):
         with col:
             st.metric(label=label, value=value)

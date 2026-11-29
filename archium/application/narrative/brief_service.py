@@ -5,13 +5,13 @@ from __future__ import annotations
 from uuid import UUID
 
 from archium.agents.brief_builder import BriefBuilder
-from archium.application.best_effort import log_best_effort
 from archium.application._helpers import (
     build_retrieval_query_from_request,
     resolve_design_context_text,
 )
 from archium.application.artifact_history_service import BriefHistoryService
 from archium.application.artifact_lineage import apply_brief_lineage
+from archium.application.best_effort import log_best_effort
 from archium.application.context.presentation_readiness import (
     format_readiness_for_prompt,
     presentation_readiness_from_context,

@@ -16,7 +16,6 @@ from archium.application.knowledge_isolation import (
 from archium.application.presentation_models import PresentationRequest
 from archium.application.unit_of_work import SessionLike, session_of
 from archium.config.settings import Settings
-from archium.logging import get_logger
 from archium.domain.document import DocumentChunk
 from archium.domain.enums import VerificationStatus
 from archium.domain.fact import ProjectFact
@@ -37,6 +36,7 @@ from archium.infrastructure.llm.presentation_schemas import (
     StorylineDraft,
     VisualRequirementDraft,
 )
+from archium.logging import get_logger
 
 logger = get_logger(__name__, operation="presentation_helpers")
 

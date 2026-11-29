@@ -14,8 +14,8 @@ from archium.ui.pages.workspace import render_materials_stage
 
 def render() -> None:
     from archium.ui.components.navigation import (
-        render_workflow_progress_indicator,
         render_stage_navigation_hint,
+        render_workflow_progress_indicator,
         set_current_stage,
     )
 

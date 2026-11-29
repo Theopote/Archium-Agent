@@ -9,24 +9,22 @@ Outline 批量编辑器 UI 组件的集成测试
 - 错误处理和用户反馈
 """
 
-import pytest
-from unittest.mock import Mock, MagicMock, patch
-import streamlit as st
-from typing import List
+from unittest.mock import Mock, patch
 
-from archium.ui.components.outline_batch_editor import (
-    render_outline_batch_editor,
-    _render_section_batch_editor,
-    _render_intent_batch_editor,
-)
+import pytest
+import streamlit as st
+from archium.application.batch_operations import BatchOperationResult
 from archium.domain.models import (
     Outline,
-    OutlineSection,
     OutlinePageIntent,
+    OutlineSection,
     PageArchetype,
 )
-from archium.application.batch_operations import BatchOperationResult
-
+from archium.ui.components.outline_batch_editor import (
+    _render_intent_batch_editor,
+    _render_section_batch_editor,
+    render_outline_batch_editor,
+)
 
 # ==================== Test Fixtures ====================
 
@@ -499,13 +497,16 @@ class TestSessionStateManagement:
             with patch('streamlit.selectbox') as mock_select:
                 mock_select.return_value = "solution"
 
-                with patch('streamlit.success'):
-                    with patch('streamlit.dataframe'), patch('streamlit.checkbox'):
-                        # Act
-                        _render_section_batch_editor(
-                            sections=sample_sections,
-                            batch_ops=mock_batch_operations
-                        )
+                with (
+                    patch("streamlit.success"),
+                    patch("streamlit.dataframe"),
+                    patch("streamlit.checkbox"),
+                ):
+                    # Act
+                    _render_section_batch_editor(
+                        sections=sample_sections,
+                        batch_ops=mock_batch_operations,
+                    )
 
         # Assert - 操作成功后应该清除选择
         # (具体实现取决于组件逻辑)

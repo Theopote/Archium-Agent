@@ -6,17 +6,17 @@ must show one of the five product stages (materials → … → deliver).
 
 from __future__ import annotations
 
-from archium.application.best_effort import log_best_effort
-from archium.logging import get_logger
 from dataclasses import dataclass
 from uuid import UUID
 
+from archium.application.best_effort import log_best_effort
 from archium.application.unit_of_work import SessionLike, session_of
 from archium.domain.orchestration.models import (
     OrchestrationPlan,
     OrchestrationStage,
     OrchestrationStageStatus,
 )
+from archium.logging import get_logger
 
 PRIMARY_STAGE_IDS = frozenset(
     {"materials", "outline", "generate", "edit", "deliver"}

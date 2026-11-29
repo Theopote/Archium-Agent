@@ -68,7 +68,7 @@ def test_fetch_bytes_rejects_redirect_to_untrusted_host(monkeypatch: Any) -> Non
         def read(self, size: int = -1) -> bytes:
             return b"\xff\xd8\xff\xd9"
 
-        def __enter__(self) -> "_FakeResponse":
+        def __enter__(self) -> _FakeResponse:
             return self
 
         def __exit__(self, *args: object) -> None:

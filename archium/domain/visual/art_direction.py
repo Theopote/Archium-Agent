@@ -103,7 +103,9 @@ class ArtDirection(IdentifiedModel, VersionedModel, TimestampedModel):
     def get_typography_strategy(self) -> Any:
         """Get typography strategy, converting from string if needed."""
         if isinstance(self.typography_strategy, str):
-            from archium.domain.visual.art_direction_strategies import typography_strategy_from_string
+            from archium.domain.visual.art_direction_strategies import (
+                typography_strategy_from_string,
+            )
             return typography_strategy_from_string(self.typography_strategy)
         return self.typography_strategy
 

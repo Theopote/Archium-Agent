@@ -1408,20 +1408,23 @@ class LLMTraceRepository:
         }
 
 # Aggregate splits (compat re-exports — prefer importing from dedicated modules)
-from archium.infrastructure.database.presentation_repositories import (  # noqa: E402
-    PresentationRepository,
+from archium.infrastructure.database.access_repositories import (  # noqa: E402, F401
+    ProjectInviteRepository,
+    ProjectMemberRepository,
 )
-from archium.infrastructure.database.knowledge_repositories import (  # noqa: E402
+from archium.infrastructure.database.job_repositories import (  # noqa: E402, F401
+    ArtifactJobRepository,
+    BackgroundJobRepository,
+)
+from archium.infrastructure.database.knowledge_repositories import (  # noqa: E402, F401
     ArchitectureCaseRepository,
     FactRepository,
     KnowledgeGraphEdgeRepository,
     ProjectKnowledgeRepository,
 )
-from archium.infrastructure.database.access_repositories import (  # noqa: E402
-    ProjectInviteRepository,
-    ProjectMemberRepository,
+from archium.infrastructure.database.presentation_repositories import (  # noqa: E402, F401
+    PresentationRepository,
 )
-from archium.infrastructure.database.job_repositories import (  # noqa: E402
-    ArtifactJobRepository,
-    BackgroundJobRepository,
+from archium.infrastructure.database.visual_repositories import (  # noqa: E402, F401
+    DesignSystemRepository,
 )

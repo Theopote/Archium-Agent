@@ -14,13 +14,10 @@ Usage:
 """
 
 from dataclasses import dataclass
-from typing import Any
 
 from archium.domain.visual.composition_strategy import (
-    CompositionAxis,
     CompositionStrategy,
     ReadingPathType,
-    VisualBalance,
     VisualTension,
     WhiteSpaceStrategy,
 )

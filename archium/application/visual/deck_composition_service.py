@@ -355,9 +355,9 @@ class DeckCompositionPlanningService:
                 and index + 1 < len(modes)
                 and directives[index + 1].pacing_role
                 not in {PacingRole.CLOSING, PacingRole.CLIMAX}
+                and modes[index + 1] in {BackgroundMode.DARK, BackgroundMode.ACCENT_WASH}
             ):
-                if modes[index + 1] in {BackgroundMode.DARK, BackgroundMode.ACCENT_WASH}:
-                    modes[index + 1] = BackgroundMode.LIGHT
+                modes[index + 1] = BackgroundMode.LIGHT
         adjusted = plan_deck_color_modes(modes)
         softened = 0
         for directive, mode, original in zip(directives, adjusted, modes, strict=True):

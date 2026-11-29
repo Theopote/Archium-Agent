@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import uuid
+from typing import TYPE_CHECKING
 
 from sqlalchemy import JSON, Float, ForeignKey, Integer, String, Text, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from archium.infrastructure.database.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
+
+if TYPE_CHECKING:
+    from archium.infrastructure.database.models import ProjectORM
 
 
 class AssetORM(UUIDPrimaryKeyMixin, Base):
@@ -30,7 +34,7 @@ class AssetORM(UUIDPrimaryKeyMixin, Base):
     quality_score: Mapped[float | None] = mapped_column(Float)
     metadata_json: Mapped[dict[str, object]] = mapped_column("metadata", JSON, default=dict)
 
-    project: Mapped["ProjectORM"] = relationship(back_populates="assets")
+    project: Mapped[ProjectORM] = relationship(back_populates="assets")
 
 
 class CitationORM(UUIDPrimaryKeyMixin, Base):

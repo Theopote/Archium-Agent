@@ -224,7 +224,7 @@ def _execute_section_batch_update(
                     f"⚠️ 部分成功：{result.success_count} 成功，{result.failure_count} 失败"
                 )
             else:
-                st.error(f"❌ 批量更新失败")
+                st.error("❌ 批量更新失败")
 
         except Exception as e:
             render_error_message(
@@ -286,7 +286,7 @@ def _execute_intent_batch_update(
                     f"⚠️ 部分成功：{result.success_count} 成功，{result.failure_count} 失败"
                 )
             else:
-                st.error(f"❌ 批量更新失败")
+                st.error("❌ 批量更新失败")
 
         except Exception as e:
             render_error_message(

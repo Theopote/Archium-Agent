@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import suppress
 from typing import TYPE_CHECKING
 
 from archium.application.visual.typography_composition import infer_typography_page_kind
@@ -89,10 +90,8 @@ def compose_color_composition(
         if isinstance(background_mode_override, BackgroundMode):
             mode = background_mode_override
         else:
-            try:
+            with suppress(ValueError):
                 mode = BackgroundMode(str(background_mode_override))
-            except ValueError:
-                pass
 
     # Style-overlay / art-direction palette owns the ground — don't force dark→primary.
     if palette_locked and mode == BackgroundMode.DARK:
@@ -116,10 +115,7 @@ def compose_color_composition(
             if not name:
                 continue
             accent_token = role if role != "problem" else "accent"
-            if name.startswith("#"):
-                accent_hex = name
-            else:
-                accent_hex = NAMED_SWATCHES.get(name)
+            accent_hex = name if name.startswith("#") else NAMED_SWATCHES.get(name)
             if accent_hex:
                 break
 
@@ -515,9 +511,7 @@ def plan_deck_color_modes(
         if all(mode in heavy for mode in window):
             # Soften the middle of the streak when possible.
             mid = index - 1
-            if out[mid] == BackgroundMode.DARK:
-                out[mid] = BackgroundMode.TINTED
-            elif out[mid] == BackgroundMode.ACCENT_WASH:
+            if out[mid] == BackgroundMode.DARK or out[mid] == BackgroundMode.ACCENT_WASH:
                 out[mid] = BackgroundMode.TINTED
     # Also break back-to-back accent washes.
     for index in range(1, len(out)):

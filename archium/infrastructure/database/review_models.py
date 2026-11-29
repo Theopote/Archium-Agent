@@ -4,8 +4,20 @@ from __future__ import annotations
 
 import datetime
 import uuid
+from typing import TYPE_CHECKING
 
-from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text, Uuid
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    Uuid,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from archium.infrastructure.database.base import (
@@ -14,6 +26,9 @@ from archium.infrastructure.database.base import (
     UUIDPrimaryKeyMixin,
     utc_now,
 )
+
+if TYPE_CHECKING:
+    from archium.infrastructure.database.presentation_models import PresentationORM
 
 
 class SlideRevisionORM(UUIDPrimaryKeyMixin, Base):
@@ -63,7 +78,7 @@ class ReviewIssueORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     detection_method: Mapped[str | None] = mapped_column(String(100))
     requires_confirmation: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
-    presentation: Mapped["PresentationORM"] = relationship(back_populates="review_issues")
+    presentation: Mapped[PresentationORM] = relationship(back_populates="review_issues")
 
 
 EntityRevisionORM = SlideRevisionORM

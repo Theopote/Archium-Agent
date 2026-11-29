@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-from archium.application.best_effort import log_best_effort
-from archium.logging import get_logger
 import hashlib
 from datetime import datetime
 from typing import Any
 from uuid import UUID, uuid4
 
+from archium.application.best_effort import log_best_effort
 from archium.application.unit_of_work import SessionLike, session_of
 from archium.domain.intent.intent_evolution import IntentEvolution, IntentEvolutionKind
 from archium.domain.orchestration.process_timeline import (
@@ -23,6 +22,7 @@ from archium.domain.project_event import (
     ProjectEventType,
 )
 from archium.infrastructure.database.repositories import ProjectEventRepository
+from archium.logging import get_logger
 
 _INTENT_TO_EVENT: dict[IntentEvolutionKind, ProjectEventType] = {
     IntentEvolutionKind.SEED: ProjectEventType.CONTEXT_UPDATED,

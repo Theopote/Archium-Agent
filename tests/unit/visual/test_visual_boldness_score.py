@@ -4,8 +4,6 @@ Tests for Visual Boldness Scoring System
 
 from uuid import uuid4
 
-import pytest
-
 from archium.application.visual.visual_boldness_score import (
     VisualBoldnessScorer,
     score_boldness,

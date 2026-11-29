@@ -2,7 +2,6 @@
 Tests for structured ArtDirection strategies
 """
 
-import pytest
 
 from archium.domain.visual.art_direction import ArtDirection
 from archium.domain.visual.art_direction_strategies import (

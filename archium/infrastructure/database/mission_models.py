@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import uuid
+from typing import TYPE_CHECKING
 
 from sqlalchemy import JSON, Boolean, Float, ForeignKey, Index, Integer, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from archium.infrastructure.database.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
+
+if TYPE_CHECKING:
+    from archium.infrastructure.database.models import ProjectORM
 
 
 class ProjectMissionORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
@@ -67,7 +71,7 @@ class ProjectMissionORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     approval_status: Mapped[str] = mapped_column(String(30), nullable=False, default="draft")
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
 
-    project: Mapped["ProjectORM"] = relationship(back_populates="missions")
+    project: Mapped[ProjectORM] = relationship(back_populates="missions")
     knowledge_gaps: Mapped[list[KnowledgeGapORM]] = relationship(
         back_populates="mission",
         cascade="all, delete-orphan",

@@ -9,30 +9,26 @@
 - 边界条件和异常场景
 """
 
-import pytest
-from unittest.mock import Mock, MagicMock, patch, call
-from typing import List, Dict, Any
-from datetime import datetime
+from unittest.mock import Mock
 
+import pytest
 from archium.application.batch_operations import (
     BatchOperationService,
-    PresentationBatchOperations,
     OutlineBatchOperations,
-    BatchOperationResult,
-)
-from archium.domain.models import (
-    PresentationSlide,
-    SlideStatus,
-    OutlineSection,
-    OutlinePageIntent,
-    PageArchetype,
-)
-from archium.domain.repositories import (
-    PresentationRepository,
-    OutlineRepository,
+    PresentationBatchOperations,
 )
 from archium.application.services import PresentationGenerationService
-
+from archium.domain.models import (
+    OutlinePageIntent,
+    OutlineSection,
+    PageArchetype,
+    PresentationSlide,
+    SlideStatus,
+)
+from archium.domain.repositories import (
+    OutlineRepository,
+    PresentationRepository,
+)
 
 # ==================== Fixtures ====================
 
@@ -66,7 +62,7 @@ def mock_generation_service():
 
 
 @pytest.fixture
-def sample_slides() -> List[PresentationSlide]:
+def sample_slides() -> list[PresentationSlide]:
     """创建示例幻灯片列表"""
     slides = []
     for i in range(5):
@@ -84,7 +80,7 @@ def sample_slides() -> List[PresentationSlide]:
 
 
 @pytest.fixture
-def sample_sections() -> List[OutlineSection]:
+def sample_sections() -> list[OutlineSection]:
     """创建示例大纲章节"""
     sections = []
     for i in range(3):
@@ -102,7 +98,7 @@ def sample_sections() -> List[OutlineSection]:
 
 
 @pytest.fixture
-def sample_page_intents() -> List[OutlinePageIntent]:
+def sample_page_intents() -> list[OutlinePageIntent]:
     """创建示例页面意图"""
     intents = []
     for i in range(5):
@@ -241,11 +237,11 @@ class TestBatchOperationService:
         service = BatchOperationService(mock_uow)
 
         # Act
-        result = service.execute(
+        service.execute(
             items=items,
             operation=lambda x: x,
             operation_name="test_op",
-            progress_callback=progress_callback
+            progress_callback=progress_callback,
         )
 
         # Assert
@@ -498,7 +494,7 @@ class TestOutlineBatchOperations:
         for section in sample_sections:
             assert section.category == "solution"
             assert section.target_page_count == 10
-            assert section.is_required == False
+            assert section.is_required is False
 
         mock_uow.commit.assert_called()
 
@@ -530,7 +526,7 @@ class TestOutlineBatchOperations:
             assert section.category == "technology"
             # 其他属性保持不变
             assert section.target_page_count == 5
-            assert section.is_required == True
+            assert section.is_required is True
 
     def test_batch_update_page_archetype_success(
         self,

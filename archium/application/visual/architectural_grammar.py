@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-from archium.application.best_effort import log_best_effort
-from archium.logging import get_logger
 from typing import TYPE_CHECKING
 
+from archium.application.best_effort import log_best_effort
 from archium.domain.visual.architectural_visual_grammar import (
     ArchitecturalGrammarId,
     ArchitecturalVisualGrammar,
@@ -15,6 +14,7 @@ from archium.domain.visual.architectural_visual_grammar import (
 )
 from archium.domain.visual.page_visual_grammar import PageGrammarId, select_page_formula
 from archium.domain.visual.visual_language.typography_composition import TypographyPageKind
+from archium.logging import get_logger
 
 if TYPE_CHECKING:
     from archium.domain.slide import SlideSpec

@@ -58,14 +58,20 @@ def test_database_aggregate_split_modules_exist() -> None:
 def test_split_repos_exported_from_compat_path() -> None:
     from archium.infrastructure.database.access_repositories import (
         ProjectInviteRepository as AccessInvite,
+    )
+    from archium.infrastructure.database.access_repositories import (
         ProjectMemberRepository as AccessMember,
     )
     from archium.infrastructure.database.job_repositories import (
         ArtifactJobRepository as JobArtifact,
+    )
+    from archium.infrastructure.database.job_repositories import (
         BackgroundJobRepository as JobBackground,
     )
     from archium.infrastructure.database.knowledge_repositories import (
         FactRepository as KnowledgeFact,
+    )
+    from archium.infrastructure.database.knowledge_repositories import (
         ProjectKnowledgeRepository as KnowledgeItems,
     )
     from archium.infrastructure.database.presentation_repositories import (
@@ -91,8 +97,6 @@ def test_split_repos_exported_from_compat_path() -> None:
 
 
 def test_split_orm_models_exported_from_compat_path() -> None:
-    from sqlalchemy.orm import configure_mappers
-
     from archium.infrastructure.database import (
         asset_models,
         delivery_models,
@@ -117,6 +121,7 @@ def test_split_orm_models_exported_from_compat_path() -> None:
         UserPreferenceORM,
         WorkflowRunORM,
     )
+    from sqlalchemy.orm import configure_mappers
 
     assert OrganizationORM.__tablename__ == "organizations"
     assert ProjectORM.__tablename__ == "projects"

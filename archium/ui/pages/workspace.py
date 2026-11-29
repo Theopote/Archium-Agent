@@ -952,7 +952,6 @@ def _render_history(project_id: UUID) -> None:
 
 def render() -> None:
     from archium.ui.components.chrome import render_page_header
-    from archium.ui.components.enhanced_ui import render_info_tooltip
 
     _init_session_state()
     render_page_header(

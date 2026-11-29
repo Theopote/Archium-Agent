@@ -26,7 +26,10 @@ from archium.domain.visual.render_scene import (
     ShapeNode,
     TextNode,
 )
-from archium.domain.visual.visual_concept import FRAGMENT_TO_NETWORK_CONCEPT, PATH_TO_EXPERIENCE_CONCEPT
+from archium.domain.visual.visual_concept import (
+    FRAGMENT_TO_NETWORK_CONCEPT,
+    PATH_TO_EXPERIENCE_CONCEPT,
+)
 from archium.domain.visual.visual_intent import VisualIntent
 from archium.domain.visual.visual_language.graphic_motif import MotifType
 from archium.infrastructure.renderers.scene_pptx_adapter import RenderScenePptxAdapter

@@ -3,10 +3,8 @@
 from __future__ import annotations
 
 import html
-from typing import Literal
 
 import streamlit as st
-
 
 # 五阶段定义
 FIVE_STAGES = [
@@ -37,7 +35,7 @@ def render_workflow_progress_indicator(current_stage: str | None = None) -> None
     # 构建进度条 HTML
     progress_html = '<div style="display: flex; align-items: center; gap: 0.25rem; margin: 1rem 0; padding: 0.75rem; background: #f9fafb; border-radius: 0.5rem;">'
 
-    for i, (key, label) in enumerate(FIVE_STAGES):
+    for i, (_key, label) in enumerate(FIVE_STAGES):
         # 确定状态
         if i < current_index:
             # 已完成

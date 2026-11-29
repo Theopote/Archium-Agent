@@ -28,12 +28,6 @@ from archium.domain.visual.composition_strategy import (
     get_preset_strategy,
     suggest_strategy_for_content,
 )
-from archium.domain.visual.page_type import (
-    PAGE_TYPE_TO_LAYOUT_FAMILY_HINTS,
-    PageType,
-    infer_page_type_from_layout_family,
-    suggest_page_type_from_content,
-)
 from archium.domain.visual.critic import (
     CRITIC_ALIGNMENT_DRIFT,
     CRITIC_BALANCE_OFF,
@@ -45,10 +39,10 @@ from archium.domain.visual.critic import (
     CRITIC_PAGE_REPETITION,
     CRITIC_READING_ORDER_AWKWARD,
     CRITIC_TENSION_FLAT,
+    CRITIC_TEXT_CONTRAST_LOW,
     CRITIC_TITLE_WEAK,
     CRITIC_VISUAL_NOISE_HIGH,
     CRITIC_WHITESPACE_WEAK,
-    CRITIC_TEXT_CONTRAST_LOW,
     VisualCriticDimensions,
     VisualCriticFinding,
     VisualCriticReport,
@@ -135,6 +129,12 @@ from archium.domain.visual.page_quality import (
     ReportingReady,
     ScoringMode,
     derive_page_quality_status,
+)
+from archium.domain.visual.page_type import (
+    PAGE_TYPE_TO_LAYOUT_FAMILY_HINTS,
+    PageType,
+    infer_page_type_from_layout_family,
+    suggest_page_type_from_content,
 )
 from archium.domain.visual.preferences import VisualPreferences
 from archium.domain.visual.presentation_intelligence import (

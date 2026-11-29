@@ -25,7 +25,6 @@ from archium.domain.visual.enums import (
 from archium.domain.visual.layout import LayoutElement, LayoutPlan
 from archium.domain.visual.page_direction import NarrativeEmotion, PageDirection
 from archium.domain.visual.render_scene import ShapeNode, TextNode
-from archium.domain.visual.visual_concept import VisualMetaphor
 from archium.domain.visual.visual_intent import VisualIntent
 from archium.domain.visual.visual_language.color_composition import BackgroundMode
 from archium.domain.visual.visual_language.graphic_motif import MotifType

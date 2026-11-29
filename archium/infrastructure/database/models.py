@@ -8,11 +8,27 @@ registers the full metadata (Alembic / session bootstrap).
 from __future__ import annotations
 
 import uuid
+from typing import TYPE_CHECKING
 
 from sqlalchemy import JSON, ForeignKey, Index, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from archium.infrastructure.database.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
+
+if TYPE_CHECKING:
+    from archium.infrastructure.database.asset_models import AssetORM
+    from archium.infrastructure.database.document_models import SourceDocumentORM
+    from archium.infrastructure.database.knowledge_models import (
+        ProjectFactORM,
+        ProjectKnowledgeItemORM,
+    )
+    from archium.infrastructure.database.mission_models import ProjectMissionORM
+    from archium.infrastructure.database.presentation_models import PresentationORM
+    from archium.infrastructure.database.project_style_models import (
+        CulturalNarrativePlanORM,
+        ReferenceStyleProfileORM,
+        RenovationIssueMapORM,
+    )
 
 
 class OrganizationORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
@@ -64,46 +80,86 @@ class ProjectORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     current_reference_style_profile_id: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True))
 
     organization: Mapped[OrganizationORM | None] = relationship(back_populates="projects")
-    documents: Mapped[list["SourceDocumentORM"]] = relationship(
+    documents: Mapped[list[SourceDocumentORM]] = relationship(
         back_populates="project",
         cascade="all, delete-orphan",
     )
-    presentations: Mapped[list["PresentationORM"]] = relationship(
+    presentations: Mapped[list[PresentationORM]] = relationship(
         back_populates="project",
         cascade="all, delete-orphan",
     )
-    facts: Mapped[list["ProjectFactORM"]] = relationship(
+    facts: Mapped[list[ProjectFactORM]] = relationship(
         back_populates="project",
         cascade="all, delete-orphan",
     )
-    knowledge_items: Mapped[list["ProjectKnowledgeItemORM"]] = relationship(
+    knowledge_items: Mapped[list[ProjectKnowledgeItemORM]] = relationship(
         back_populates="project",
         cascade="all, delete-orphan",
     )
-    assets: Mapped[list["AssetORM"]] = relationship(
+    assets: Mapped[list[AssetORM]] = relationship(
         back_populates="project",
         cascade="all, delete-orphan",
     )
-    missions: Mapped[list["ProjectMissionORM"]] = relationship(
+    missions: Mapped[list[ProjectMissionORM]] = relationship(
         back_populates="project",
         cascade="all, delete-orphan",
     )
-    cultural_narratives: Mapped[list["CulturalNarrativePlanORM"]] = relationship(
+    cultural_narratives: Mapped[list[CulturalNarrativePlanORM]] = relationship(
         back_populates="project",
         cascade="all, delete-orphan",
     )
-    renovation_issue_maps: Mapped[list["RenovationIssueMapORM"]] = relationship(
+    renovation_issue_maps: Mapped[list[RenovationIssueMapORM]] = relationship(
         back_populates="project",
         cascade="all, delete-orphan",
     )
-    reference_style_profiles: Mapped[list["ReferenceStyleProfileORM"]] = relationship(
+    reference_style_profiles: Mapped[list[ReferenceStyleProfileORM]] = relationship(
         back_populates="project",
         cascade="all, delete-orphan",
     )
 
 
 # Aggregate splits (compat re-exports - prefer importing from dedicated modules)
-from archium.infrastructure.database.presentation_models import (  # noqa: E402
+from archium.infrastructure.database.access_models import (  # noqa: E402, F401
+    ProjectInviteORM,
+    ProjectMemberORM,
+)
+from archium.infrastructure.database.asset_models import (  # noqa: E402, F401
+    AssetORM,
+    CitationORM,
+    VisualQAReportORM,
+)
+from archium.infrastructure.database.delivery_models import (  # noqa: E402, F401
+    DeliveryRecordORM,
+)
+from archium.infrastructure.database.document_models import (  # noqa: E402, F401
+    DocumentChunkORM,
+    SourceDocumentORM,
+)
+from archium.infrastructure.database.job_models import (  # noqa: E402, F401
+    ArtifactJobORM,
+    BackgroundJobORM,
+)
+from archium.infrastructure.database.knowledge_models import (  # noqa: E402, F401
+    ArchitectureCaseORM,
+    KnowledgeGraphEdgeORM,
+    ProjectFactORM,
+    ProjectKnowledgeItemORM,
+)
+from archium.infrastructure.database.mission_models import (  # noqa: E402, F401
+    ClarifyingQuestionORM,
+    DeliverablePlanORM,
+    DesignQuestionORM,
+    KnowledgeGapORM,
+    ProjectAssumptionORM,
+    ProjectMissionORM,
+    WorkstreamORM,
+)
+from archium.infrastructure.database.ops_models import (  # noqa: E402, F401
+    LLMTraceORM,
+    ProjectEventORM,
+    UserPreferenceORM,
+)
+from archium.infrastructure.database.presentation_models import (  # noqa: E402, F401
     ChapterORM,
     OutlineApprovalRecordORM,
     OutlinePlanORM,
@@ -113,30 +169,17 @@ from archium.infrastructure.database.presentation_models import (  # noqa: E402
     SlideORM,
     StorylineORM,
 )
-from archium.infrastructure.database.mission_models import (  # noqa: E402
-    ClarifyingQuestionORM,
-    DeliverablePlanORM,
-    DesignQuestionORM,
-    KnowledgeGapORM,
-    ProjectAssumptionORM,
-    ProjectMissionORM,
-    WorkstreamORM,
+from archium.infrastructure.database.project_style_models import (  # noqa: E402, F401
+    CulturalNarrativePlanORM,
+    ReferenceStyleProfileORM,
+    RenovationIssueMapORM,
 )
-from archium.infrastructure.database.knowledge_models import (  # noqa: E402
-    ArchitectureCaseORM,
-    KnowledgeGraphEdgeORM,
-    ProjectFactORM,
-    ProjectKnowledgeItemORM,
+from archium.infrastructure.database.review_models import (  # noqa: E402, F401
+    EntityRevisionORM,
+    ReviewIssueORM,
+    SlideRevisionORM,
 )
-from archium.infrastructure.database.access_models import (  # noqa: E402
-    ProjectInviteORM,
-    ProjectMemberORM,
-)
-from archium.infrastructure.database.job_models import (  # noqa: E402
-    ArtifactJobORM,
-    BackgroundJobORM,
-)
-from archium.infrastructure.database.visual_models import (  # noqa: E402
+from archium.infrastructure.database.visual_models import (  # noqa: E402, F401
     ArchitecturalTemplateORM,
     ArtDirectionORM,
     DesignSystemORM,
@@ -149,36 +192,9 @@ from archium.infrastructure.database.visual_models import (  # noqa: E402
     VisualConceptBriefORM,
     VisualIntentORM,
 )
-from archium.infrastructure.database.document_models import (  # noqa: E402
-    DocumentChunkORM,
-    SourceDocumentORM,
-)
-from archium.infrastructure.database.project_style_models import (  # noqa: E402
-    CulturalNarrativePlanORM,
-    ReferenceStyleProfileORM,
-    RenovationIssueMapORM,
-)
-from archium.infrastructure.database.asset_models import (  # noqa: E402
-    AssetORM,
-    CitationORM,
-    VisualQAReportORM,
-)
-from archium.infrastructure.database.review_models import (  # noqa: E402
-    EntityRevisionORM,
-    ReviewIssueORM,
-    SlideRevisionORM,
-)
-from archium.infrastructure.database.workflow_models import (  # noqa: E402
+from archium.infrastructure.database.workflow_models import (  # noqa: E402, F401
     ConceptDirectionORM,
     ExplorationSessionORM,
     PlanningSessionORM,
     WorkflowRunORM,
-)
-from archium.infrastructure.database.delivery_models import (  # noqa: E402
-    DeliveryRecordORM,
-)
-from archium.infrastructure.database.ops_models import (  # noqa: E402
-    LLMTraceORM,
-    ProjectEventORM,
-    UserPreferenceORM,
 )

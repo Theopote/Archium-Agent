@@ -17,6 +17,7 @@ from archium.application.visual.asset_reference import (
     build_asset_reference_context,
     content_refs_from_plan,
 )
+from archium.application.visual.critic_refinement_service import CriticRefinementService
 from archium.application.visual.deck_qa_service import DeckQAService
 from archium.application.visual.enhanced_deck_composition_service import (
     EnhancedDeckCompositionService,
@@ -32,7 +33,6 @@ from archium.application.visual.layout_validation_service import LayoutValidatio
 from archium.application.visual.scene_repair_service import SceneRepairService
 from archium.application.visual.vision import VisionImageGenerationService
 from archium.application.visual.visual_critic_service import VisualCriticService
-from archium.application.visual.critic_refinement_service import CriticRefinementService
 from archium.application.visual.visual_intent_service import VisualIntentService
 from archium.application.visual.visual_scene_repair_workflow_service import (
     VisualSceneRepairWorkflowService,
@@ -573,8 +573,6 @@ class VisualWorkflowNodes:
             design = None
             design_id = state.get("design_system_id")
             if design_id:
-                from archium.infrastructure.database.repositories import DesignSystemRepository
-
                 design = DesignSystemRepository(self._runtime.session).get(UUID(str(design_id)))
             stamped = stamp_deck_rhythm_onto_intents(
                 deck_plan=plan,

@@ -381,8 +381,8 @@ def _open_containing_folder(file_uri: str) -> None:
 
 def render() -> None:
     from archium.ui.components.navigation import (
-        render_workflow_progress_indicator,
         render_stage_navigation_hint,
+        render_workflow_progress_indicator,
         set_current_stage,
     )
 

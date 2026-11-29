@@ -922,8 +922,8 @@ def _render_outline_draft_banner(outline: OutlinePlan | None, *, slide_count: in
 
 def render() -> None:
     from archium.ui.components.navigation import (
-        render_workflow_progress_indicator,
         render_stage_navigation_hint,
+        render_workflow_progress_indicator,
         set_current_stage,
     )
 

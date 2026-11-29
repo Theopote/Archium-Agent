@@ -4,10 +4,11 @@
 改进项目列表展示、筛选和操作体验
 """
 
-import streamlit as st
-from datetime import datetime, timedelta
-from typing import List, Dict, Any, Optional
+from datetime import datetime
 from enum import Enum
+from typing import Any
+
+import streamlit as st
 
 
 class ProjectSortKey(Enum):
@@ -28,7 +29,7 @@ class ProjectFilterType(Enum):
 
 def render_project_list_header(
     total_count: int,
-    filtered_count: Optional[int] = None
+    filtered_count: int | None = None
 ) -> None:
     """
     渲染项目列表头部 - 统计和快速操作
@@ -50,11 +51,11 @@ def render_project_list_header(
 
     with col2:
         # 搜索框
-        search_query = st.text_input(
+        st.text_input(
             "搜索项目",
             placeholder="搜索项目名称或描述...",
             label_visibility="collapsed",
-            key="project_search_query"
+            key="project_search_query",
         )
 
     with col3:
@@ -64,7 +65,7 @@ def render_project_list_header(
             st.rerun()
 
 
-def render_project_filters() -> Dict[str, Any]:
+def render_project_filters() -> dict[str, Any]:
     """
     渲染项目筛选和排序控件
 
@@ -114,9 +115,9 @@ def render_project_filters() -> Dict[str, Any]:
 
 
 def render_enhanced_project_card(
-    project: Dict[str, Any],
+    project: dict[str, Any],
     show_stats: bool = True
-) -> Optional[str]:
+) -> str | None:
     """
     渲染增强版项目卡片 - 更丰富的信息和操作
 
@@ -132,7 +133,6 @@ def render_enhanced_project_card(
     project_id = project.get("id", "")
     project_name = project.get("name", "未命名项目")
     description = project.get("description", "")
-    created_at = project.get("created_at")
     updated_at = project.get("updated_at")
 
     # 计算项目活跃度
@@ -176,22 +176,20 @@ def render_enhanced_project_card(
                 }
                 st.caption(stage_labels.get(stage, ""))
 
-        with col2:
-            # 操作菜单
-            with st.popover("⋮", use_container_width=True):
-                if st.button("📂 打开", key=f"open_{project_id}", use_container_width=True):
-                    return "open"
+        with col2, st.popover("⋮", use_container_width=True):
+            if st.button("📂 打开", key=f"open_{project_id}", use_container_width=True):
+                return "open"
 
-                if st.button("✏️ 编辑", key=f"edit_{project_id}", use_container_width=True):
-                    return "edit"
+            if st.button("✏️ 编辑", key=f"edit_{project_id}", use_container_width=True):
+                return "edit"
 
-                if st.button("📦 归档", key=f"archive_{project_id}", use_container_width=True):
-                    return "archive"
+            if st.button("📦 归档", key=f"archive_{project_id}", use_container_width=True):
+                return "archive"
 
-                st.divider()
+            st.divider()
 
-                if st.button("🗑️ 删除", key=f"delete_{project_id}", use_container_width=True):
-                    return "delete"
+            if st.button("🗑️ 删除", key=f"delete_{project_id}", use_container_width=True):
+                return "delete"
 
         # 项目描述
         if description:
@@ -260,8 +258,8 @@ def render_enhanced_project_card(
 
 
 def render_project_list_view(
-    project: Dict[str, Any]
-) -> Optional[str]:
+    project: dict[str, Any]
+) -> str | None:
     """
     渲染列表视图的项目条目 - 紧凑展示
 
@@ -429,7 +427,7 @@ def render_project_quick_actions() -> None:
                 st.switch_page("pages/tool_hub.py")
 
 
-def render_project_statistics(projects: List[Dict[str, Any]]) -> None:
+def render_project_statistics(projects: list[dict[str, Any]]) -> None:
     """
     渲染项目统计面板 - 总体数据概览
 

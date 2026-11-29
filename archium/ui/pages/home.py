@@ -95,6 +95,7 @@ def _go_tool_hub() -> None:
 def _render_task_entries(*, empty: bool = False) -> None:
     """Homepage only exposes tasks — not the five-stage system flow."""
     import html as _html
+
     from archium.ui.components.enhanced_ui import render_action_card
 
     caption = (

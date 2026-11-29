@@ -1,7 +1,6 @@
 """Tests for CompositionStrategy domain model."""
 
 import pytest
-
 from archium.domain.visual.composition_strategy import (
     ARCHETYPE_PRESETS,
     CompositionAxis,

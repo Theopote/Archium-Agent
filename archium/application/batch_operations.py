@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable, Generic, TypeVar, Any
+from typing import Any, Generic, TypeVar
 from uuid import UUID
 
 from archium.application.unit_of_work import UnitOfWork
@@ -341,8 +342,8 @@ class OutlineBatchOperations:
             # 验证原型是否有效
             try:
                 PageArchetype(archetype)
-            except ValueError:
-                raise ValueError(f"Invalid page archetype: {archetype}")
+            except ValueError as err:
+                raise ValueError(f"Invalid page archetype: {archetype}") from err
 
             # 实际更新逻辑需要根据数据模型实现
             logger.info(f"Updated intent {intent_id} to archetype {archetype}")

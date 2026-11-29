@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from archium.application.best_effort import log_best_effort
-from archium.logging import get_logger
 import json
 import shutil
 from dataclasses import dataclass
@@ -14,6 +12,7 @@ from uuid import UUID, uuid4
 
 from PIL import Image
 
+from archium.application.best_effort import log_best_effort
 from archium.application.unit_of_work import SessionLike, session_of
 from archium.application.visual.scene_compilers import (
     SceneCompileContext,
@@ -53,6 +52,7 @@ from archium.infrastructure.renderers.pptx_screenshot import (
 )
 from archium.infrastructure.template.pptx_structure_extractor import PptxStructureExtractor
 from archium.infrastructure.vision.analyzer import check_dominant_colors
+from archium.logging import get_logger
 
 _SLOT_TO_LAYOUT_ROLE: dict[TemplateSlotRole, LayoutElementRole] = {
     TemplateSlotRole.TITLE: LayoutElementRole.TITLE,

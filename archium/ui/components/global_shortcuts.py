@@ -4,10 +4,12 @@
 提供跨页面的快捷键、快速操作面板和命令调色板
 """
 
-import streamlit as st
-from typing import Dict, List, Callable, Optional, Any
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
+from typing import Any
+
+import streamlit as st
 
 
 class ShortcutScope(Enum):
@@ -36,7 +38,7 @@ class QuickAction:
     icon: str
     action: Callable
     category: str = "常用"
-    keywords: List[str] = None
+    keywords: list[str] = None
 
 
 # 预定义的全局快捷键
@@ -317,13 +319,12 @@ def render_keyboard_shortcuts_indicator() -> None:
         st.caption(shortcuts_text)
 
         # 显示更多按钮
-        if len(current_shortcuts) > 3:
-            if st.button("查看全部", key="show_all_shortcuts"):
-                st.session_state["show_shortcuts_help"] = True
-                st.rerun()
+        if len(current_shortcuts) > 3 and st.button("查看全部", key="show_all_shortcuts"):
+            st.session_state["show_shortcuts_help"] = True
+            st.rerun()
 
 
-def _get_available_commands() -> List[Dict[str, Any]]:
+def _get_available_commands() -> list[dict[str, Any]]:
     """获取所有可用的命令"""
 
     commands = [
@@ -412,8 +413,8 @@ def _get_available_commands() -> List[Dict[str, Any]]:
 
 def _get_contextual_quick_actions(
     page_key: str,
-    project_id: Optional[str]
-) -> List[Dict[str, Any]]:
+    project_id: str | None
+) -> list[dict[str, Any]]:
     """根据当前页面获取上下文相关的快速操作"""
 
     actions = []
@@ -469,7 +470,7 @@ def _get_contextual_quick_actions(
     return actions
 
 
-def _get_page_shortcuts(page_key: str) -> List[Dict[str, Any]]:
+def _get_page_shortcuts(page_key: str) -> list[dict[str, Any]]:
     """获取当前页面可用的快捷键"""
 
     # 全局快捷键

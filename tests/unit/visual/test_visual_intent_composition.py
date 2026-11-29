@@ -1,7 +1,6 @@
 """Tests for VisualIntent with CompositionStrategy integration."""
 
 import pytest
-
 from archium.domain.visual.composition_strategy import (
     CompositionAxis,
     CompositionStrategy,
@@ -12,7 +11,9 @@ from archium.domain.visual.composition_strategy import (
     VisualTension,
     WhiteSpaceStrategy,
 )
-from archium.domain.visual.enums import ContinuityRole, DensityLevel, LayoutFamily, VisualContentType
+from archium.domain.visual.enums import (
+    VisualContentType,
+)
 from archium.domain.visual.visual_intent import VisualIntent
 
 

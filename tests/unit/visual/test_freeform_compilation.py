@@ -2,11 +2,15 @@
 Tests for FreeformNode compilation in RenderSceneCompiler
 """
 
-import pytest
 
 from archium.application.visual.render_scene_compiler import RenderSceneCompiler
 from archium.domain.slide import SlideSpec
-from archium.domain.visual.design_system import ColorSystem, DesignSystem, SpacingSystem, TypographySystem
+from archium.domain.visual.design_system import (
+    ColorSystem,
+    DesignSystem,
+    SpacingSystem,
+    TypographySystem,
+)
 from archium.domain.visual.enums import LayoutContentType, LayoutElementRole
 from archium.domain.visual.layout import LayoutElement, LayoutPlan
 from archium.domain.visual.render_scene import FreeformNode

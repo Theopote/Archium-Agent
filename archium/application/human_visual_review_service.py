@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-from archium.application.best_effort import log_best_effort
-from archium.logging import get_logger
 from uuid import UUID
 
+from archium.application.best_effort import log_best_effort
 from archium.application.revision_service import RevisionService
 from archium.application.unit_of_work import SessionLike, session_of
 from archium.domain.enums import RevisionEntityType, RevisionSource
@@ -13,7 +12,7 @@ from archium.domain.revision import EntityRevision
 from archium.domain.visual.benchmark import HumanVisualReview
 from archium.exceptions import WorkflowError
 from archium.infrastructure.database.repositories import PresentationRepository
-
+from archium.logging import get_logger
 
 logger = get_logger(__name__, operation='human_visual_review')
 

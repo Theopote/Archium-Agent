@@ -53,13 +53,3 @@ class ProjectInviteORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     revoked: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     label: Mapped[str] = mapped_column(String(200), nullable=False, default="")
 
-# Aggregate splits (compat re-exports — prefer importing from dedicated modules)
-from archium.infrastructure.database.presentation_models import (  # noqa: E402
-    ChapterORM,
-    OutlinePlanORM,
-    PresentationBriefORM,
-    PresentationORM,
-    SlideORM,
-    StorylineORM,
-)
-

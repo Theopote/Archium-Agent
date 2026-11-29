@@ -4,10 +4,11 @@
 提供首次使用引导、交互式教程和上下文帮助
 """
 
-import streamlit as st
-from typing import List, Dict, Any, Optional
 from dataclasses import dataclass
 from enum import Enum
+from typing import Any
+
+import streamlit as st
 
 
 class OnboardingStep(Enum):
@@ -30,8 +31,8 @@ class GuideStep:
     description: str
     icon: str
     page: str  # 对应的页面
-    action: Optional[str] = None  # 可执行的操作
-    tips: List[str] = None  # 提示信息
+    action: str | None = None  # 可执行的操作
+    tips: list[str] = None  # 提示信息
 
 
 # 新手引导流程
@@ -273,11 +274,11 @@ def render_onboarding_progress(current_step: int) -> None:
     for i, col in enumerate(cols):
         with col:
             if i < current_step:
-                st.markdown(f"<div style='text-align: center;'>✅</div>", unsafe_allow_html=True)
+                st.markdown("<div style='text-align: center;'>✅</div>", unsafe_allow_html=True)
             elif i == current_step:
-                st.markdown(f"<div style='text-align: center;'>👉</div>", unsafe_allow_html=True)
+                st.markdown("<div style='text-align: center;'>👉</div>", unsafe_allow_html=True)
             else:
-                st.markdown(f"<div style='text-align: center;'>⚪</div>", unsafe_allow_html=True)
+                st.markdown("<div style='text-align: center;'>⚪</div>", unsafe_allow_html=True)
 
     st.markdown("---")
 
@@ -322,15 +323,18 @@ def render_onboarding_step(step_index: int) -> None:
     col1, col2, col3 = st.columns([2, 2, 2])
 
     with col1:
-        if step.action and step_index < len(ONBOARDING_STEPS) - 1:
-            if st.button(
+        if (
+            step.action
+            and step_index < len(ONBOARDING_STEPS) - 1
+            and st.button(
                 f"▶️ {step.action}",
                 use_container_width=True,
                 type="primary",
-                key=f"action_{step.id}"
-            ):
-                # 跳转到对应页面
-                _navigate_to_step_page(step.page)
+                key=f"action_{step.id}",
+            )
+        ):
+            # 跳转到对应页面
+            _navigate_to_step_page(step.page)
 
     with col2:
         if st.button(
@@ -438,26 +442,25 @@ def render_contextual_help(page_key: str) -> None:
     if not help_content:
         return
 
-    with st.sidebar:
-        with st.expander("❓ 页面帮助", expanded=False):
-            st.markdown(f"**{help_content['title']}**")
-            st.caption(help_content["description"])
+    with st.sidebar, st.expander("❓ 页面帮助", expanded=False):
+        st.markdown(f"**{help_content['title']}**")
+        st.caption(help_content["description"])
 
-            if help_content.get("tips"):
-                st.markdown("**💡 提示：**")
-                for tip in help_content["tips"]:
-                    st.caption(f"• {tip}")
+        if help_content.get("tips"):
+            st.markdown("**💡 提示：**")
+            for tip in help_content["tips"]:
+                st.caption(f"• {tip}")
 
-            if help_content.get("shortcuts"):
-                st.markdown("**⌨️ 快捷键：**")
-                for shortcut in help_content["shortcuts"]:
-                    st.caption(f"• `{shortcut['key']}` - {shortcut['desc']}")
+        if help_content.get("shortcuts"):
+            st.markdown("**⌨️ 快捷键：**")
+            for shortcut in help_content["shortcuts"]:
+                st.caption(f"• `{shortcut['key']}` - {shortcut['desc']}")
 
-            if help_content.get("related_pages"):
-                st.markdown("**🔗 相关页面：**")
-                for page in help_content["related_pages"]:
-                    if st.button(page["title"], key=f"help_goto_{page['key']}"):
-                        st.switch_page(f"pages/{page['key']}.py")
+        if help_content.get("related_pages"):
+            st.markdown("**🔗 相关页面：**")
+            for page in help_content["related_pages"]:
+                if st.button(page["title"], key=f"help_goto_{page['key']}"):
+                    st.switch_page(f"pages/{page['key']}.py")
 
 
 def render_help_tooltip(text: str, help_text: str) -> None:
@@ -475,9 +478,8 @@ def render_help_tooltip(text: str, help_text: str) -> None:
     with col1:
         st.markdown(text)
 
-    with col2:
-        with st.popover("❓"):
-            st.caption(help_text)
+    with col2, st.popover("❓"):
+        st.caption(help_text)
 
 
 def check_and_show_onboarding() -> bool:
@@ -541,7 +543,7 @@ def _handle_suggestion_action(action: str) -> None:
         st.rerun()
 
 
-def _get_page_help_content(page_key: str) -> Optional[Dict[str, Any]]:
+def _get_page_help_content(page_key: str) -> dict[str, Any] | None:
     """获取页面的帮助内容"""
 
     help_contents = {
