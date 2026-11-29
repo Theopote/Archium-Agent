@@ -394,9 +394,9 @@ def apply_deck_rhythm_to_scene(
 def stamp_deck_rhythm_onto_intents(
     *,
     deck_plan: object,
-    intents: list[object],
+    intents: list[VisualIntent],
     design_system: object | None = None,
-) -> list[object]:
+) -> list[VisualIntent]:
     """Stamp pacing + color rhythm onto PageDirection for compile-time apply."""
     from archium.application.visual.color_composition import (
         stamp_deck_color_rhythm_onto_intents,
@@ -413,11 +413,8 @@ def stamp_deck_rhythm_onto_intents(
         return list(colored)
 
     by_slide = {d.slide_id: d for d in deck_plan.slide_directives}
-    updated: list[object] = []
+    updated: list[VisualIntent] = []
     for intent in colored:
-        if not isinstance(intent, VisualIntent):
-            updated.append(intent)
-            continue
         directive = by_slide.get(intent.slide_id)
         if directive is None or intent.page_direction is None:
             updated.append(intent)

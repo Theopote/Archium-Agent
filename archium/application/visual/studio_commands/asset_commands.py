@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from uuid import UUID
 
+from archium.application.visual.asset_binding_validator import AssetBindingValidator
 from archium.application.visual.drawing_readability_service import increase_drawing_readability
 from archium.application.visual.studio_commands.types import (
     CommandExecutionResult,
@@ -32,6 +33,8 @@ from archium.domain.visual.studio_command import (
 
 class AssetStudioCommands:
     """Asset / drawing Studio command handlers."""
+
+    _asset_validator: AssetBindingValidator
 
     def _execute_replace_asset(
         self,

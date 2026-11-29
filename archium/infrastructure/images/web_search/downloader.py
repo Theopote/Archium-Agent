@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import ipaddress
 from collections.abc import Callable
+from http.client import HTTPMessage
 from pathlib import Path
-from typing import cast
+from typing import IO, Protocol, cast
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -45,16 +46,20 @@ def is_safe_https_url(url: str) -> bool:
     )
 
 
+class _Readable(Protocol):
+    def read(self, size: int = -1) -> bytes: ...
+
+
 class SafeHTTPSRedirectHandler(HTTPRedirectHandler):
     """Refuse redirects to hosts that fail :func:`is_safe_https_url` before follow."""
 
     def redirect_request(
         self,
         req: Request,
-        fp: object,
+        fp: IO[bytes],
         code: int,
         msg: str,
-        headers: object,
+        headers: HTTPMessage,
         newurl: str,
     ) -> Request | None:
         if not is_safe_https_url(newurl):
@@ -113,13 +118,12 @@ def _fetch_bytes(url: str, timeout: float, *, max_bytes: int) -> bytes:
         raise ValueError(f"Remote image download failed: {exc.reason}") from exc
 
 
-def _read_limited(response: object, *, max_bytes: int) -> bytes:
+def _read_limited(response: _Readable, *, max_bytes: int) -> bytes:
     """Read at most ``max_bytes`` (+1 to detect overflow) from a file-like response."""
     chunks: list[bytes] = []
     total = 0
-    read = response.read
     while True:
-        chunk = cast(bytes, read(64 * 1024))
+        chunk = response.read(64 * 1024)
         if not chunk:
             break
         total += len(chunk)

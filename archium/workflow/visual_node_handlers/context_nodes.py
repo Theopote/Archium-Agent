@@ -16,11 +16,13 @@ from archium.domain.enums import (
 )
 from archium.domain.slide_design_brief import SlideDesignBrief
 from archium.domain.visual.preferences import VisualPreferences
+from archium.domain.visual.visual_intent import VisualIntent
 from archium.infrastructure.database.visual_repositories import VisualIntentRepository
+from archium.workflow.visual_node_handlers.base import VisualNodesBase
 from archium.workflow.visual_state import VisualWorkflowState
 
 
-class ContextVisualNodes:
+class ContextVisualNodes(VisualNodesBase):
     """Load context, design system, art direction, intents, deck plan."""
 
     def load_presentation_context(self, state: VisualWorkflowState) -> VisualWorkflowState:
@@ -349,7 +351,7 @@ class ContextVisualNodes:
             if art is None or art_id is None:
                 return {"errors": ["ArtDirection missing"], "current_step": step}
 
-            intents = []
+            intents: list[VisualIntent] = []
             for slide in slides:
                 if slide.visual_intent_id is None:
                     return {

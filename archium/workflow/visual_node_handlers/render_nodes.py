@@ -12,6 +12,7 @@ from archium.domain.enums import (
     WorkflowStatus,
 )
 from archium.domain.visual.layout import LayoutPlan
+from archium.workflow.visual_node_handlers.base import VisualNodesBase
 from archium.workflow.visual_node_handlers.helpers import (
     composition_plan_from_state,
     effective_design_from_state,
@@ -23,7 +24,7 @@ from archium.workflow.visual_validation_routing import (
 )
 
 
-class RenderVisualNodes:
+class RenderVisualNodes(VisualNodesBase):
     """Render, critique, scene repair, and finalize."""
 
     def render_presentation(self, state: VisualWorkflowState) -> VisualWorkflowState:

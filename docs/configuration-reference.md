@@ -128,6 +128,9 @@ Do not edit them manually.
 | `VISUAL_DECK_QA_ENABLED` | `true` | No | When true, run read-only deck-level consistency QA after visual render (footer/chrome/typography/family rhythm; never blocks PPTX export). |
 | `VISUAL_CRITIC_LLM_ENABLED` | `false` | No | When true and LLM is configured, enrich Visual Critic with multimodal vision on slide PNGs (soft-fail; never blocks PPTX). |
 | `VISUAL_CRITIC_LLM_MODEL` | `*(unset)*` | No | Optional vision-capable model override for Visual Critic LLM path. |
+| `VISUAL_CRITIC_REFINEMENT_ENABLED` | `true` | No | VQ-007: after Visual Critic, apply allowlisted bounded scene refinements (title/hero/motif/copy density). Never free-rewrites; never blocks PPTX. |
+| `VISUAL_CRITIC_REFINEMENT_MAX_ROUNDS` | `1` | No | VQ-007 max evaluate→propose→apply rounds per page (hard cap 2). |
+| `VISUAL_CRITIC_REFINEMENT_MAX_ACTIONS_PER_PAGE` | `3` | No | VQ-007 max allowlisted patches per page per round. |
 | `VISUAL_PPTX_SCREENSHOTS_ENABLED` | `true` | No | When true, attempt PPTX→PNG screenshots (LibreOffice + pdftoppm) after export for Visual Critic. Soft-skips when tools are missing. |
 | `INDUCTION_SCREENSHOT_CLUSTERING_ENABLED` | `true` | No | When true, blend deterministic screenshot fingerprints into reference slide clustering when per-slide PNGs exist. |
 | `INDUCTION_SCREENSHOT_CLUSTERING_WEIGHT` | `0.35` | No | Weight of screenshot distance vs structural embedding distance. |

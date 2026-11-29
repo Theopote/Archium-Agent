@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from uuid import UUID
 
+from archium.application.visual.scene_repair_service import SceneRepairService
 from archium.application.visual.scene_semantic_qa_service import run_scene_semantic_qa
 from archium.application.visual.studio_commands.types import (
     CommandExecutionResult,
@@ -29,6 +30,8 @@ from archium.domain.visual.studio_command import (
 
 class OverflowStudioCommands:
     """Fix-overflow Studio command handlers."""
+
+    _scene_repair: SceneRepairService
 
     def _execute_fix_overflow(
         self,

@@ -24,6 +24,7 @@ from archium.domain.visual.design_system import DesignSystem
 from archium.domain.visual.enums import LayoutValidationStatus
 from archium.domain.visual.layout import LayoutPlan
 from archium.domain.visual.validation import LayoutValidationReport
+from archium.workflow.visual_node_handlers.base import VisualNodesBase
 from archium.workflow.visual_node_handlers.helpers import (
     _auto_trim_slide_for_capacity,
     composition_plan_from_state,
@@ -37,7 +38,7 @@ from archium.workflow.visual_validation_routing import (
 )
 
 
-class LayoutVisualNodes:
+class LayoutVisualNodes(VisualNodesBase):
     """Layout planning, validation, repair, and review gates."""
 
     def generate_layout_candidates(self, state: VisualWorkflowState) -> VisualWorkflowState:

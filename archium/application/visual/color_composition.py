@@ -563,25 +563,21 @@ def apply_deck_color_rhythm(
 def stamp_deck_color_rhythm_onto_intents(
     *,
     deck_plan: object,
-    intents: list[object],
+    intents: list[VisualIntent],
     design_system: DesignSystem | None = None,
-) -> list[object]:
+) -> list[VisualIntent]:
     """Copy directive.background_mode onto PageDirection + refresh ColorComposition.
 
     Returns updated VisualIntent list (same length/order as input). Call after
     DeckCompositionPlanningService.plan so scene compile sees the rhythm stamp.
     """
     from archium.domain.visual.deck_composition import DeckCompositionPlan
-    from archium.domain.visual.visual_intent import VisualIntent
 
     if not isinstance(deck_plan, DeckCompositionPlan):
         return list(intents)
     by_slide = {d.slide_id: d for d in deck_plan.slide_directives}
-    updated: list[object] = []
+    updated: list[VisualIntent] = []
     for intent in intents:
-        if not isinstance(intent, VisualIntent):
-            updated.append(intent)
-            continue
         directive = by_slide.get(intent.slide_id)
         mode = directive.background_mode if directive is not None else None
         if not mode:
