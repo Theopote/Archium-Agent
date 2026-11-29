@@ -12,9 +12,39 @@
       "package": "chromadb",
       "installed": "1.5.9",
       "risk_owner": "Archium maintainers",
-      "expires_on": "2026-10-01",
+      "expires_on": "2027-02-27",
       "ticket": "https://github.com/chroma-core/chroma/issues/7226",
       "rationale": "No fixed PyPI release beyond 1.5.9 (last_affected). Archium uses chromadb.PersistentClient on a local path only (archium/infrastructure/vector/chroma_store.py); it does not expose the Chroma FastAPI HTTP collection endpoint that CVE-2026-45829 targets. Revisit when upstream ships a patched release."
+    },
+    {
+      "id": "GHSA-2wm9-hf6c-p5cr",
+      "aliases": ["CVE-2026-45830"],
+      "package": "chromadb",
+      "installed": "1.5.9",
+      "risk_owner": "Archium maintainers",
+      "expires_on": "2027-02-27",
+      "ticket": "https://github.com/chroma-core/chroma/issues/7226",
+      "rationale": "Same chromadb 1.5.9 advisory cluster as CVE-2026-45829; no patched PyPI release. Product path is local PersistentClient only, not the vulnerable HTTP API surface. Revisit with upstream fix."
+    },
+    {
+      "id": "GHSA-xph7-9rjv-w5fr",
+      "aliases": ["CVE-2026-45831"],
+      "package": "chromadb",
+      "installed": "1.5.9",
+      "risk_owner": "Archium maintainers",
+      "expires_on": "2027-02-27",
+      "ticket": "https://github.com/chroma-core/chroma/issues/7226",
+      "rationale": "Same chromadb 1.5.9 advisory cluster; no patched PyPI release. Local PersistentClient only. Revisit with upstream fix."
+    },
+    {
+      "id": "GHSA-36p7-vc44-83pf",
+      "aliases": ["CVE-2026-45833"],
+      "package": "chromadb",
+      "installed": "1.5.9",
+      "risk_owner": "Archium maintainers",
+      "expires_on": "2027-02-27",
+      "ticket": "https://github.com/chroma-core/chroma/issues/7226",
+      "rationale": "Same chromadb 1.5.9 advisory cluster; no patched PyPI release. Local PersistentClient only. Revisit with upstream fix."
     }
   ]
 }
