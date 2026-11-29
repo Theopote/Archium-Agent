@@ -8,8 +8,8 @@ _DB = Path(__file__).resolve().parents[2] / "archium" / "infrastructure" / "data
 
 # Soft ceilings — ratchet down as more aggregates are extracted.
 _MAX_LINES = {
-    "repositories.py": 1700,
-    "mappers.py": 1700,
+    "repositories.py": 1500,
+    "mappers.py": 1300,
     "models.py": 1600,
 }
 
@@ -23,6 +23,8 @@ _REQUIRED_SPLIT_MODULES = (
     "knowledge_mappers.py",
     "mission_repositories.py",
     "mission_mappers.py",
+    "presentation_repositories.py",
+    "presentation_mappers.py",
     "visual_repositories.py",
     "visual_mappers.py",
 )
@@ -53,10 +55,14 @@ def test_split_repos_exported_from_compat_path() -> None:
         FactRepository as KnowledgeFact,
         ProjectKnowledgeRepository as KnowledgeItems,
     )
+    from archium.infrastructure.database.presentation_repositories import (
+        PresentationRepository as PresentationRepo,
+    )
     from archium.infrastructure.database.repositories import (
         ArtifactJobRepository,
         BackgroundJobRepository,
         FactRepository,
+        PresentationRepository,
         ProjectInviteRepository,
         ProjectKnowledgeRepository,
         ProjectMemberRepository,
@@ -68,3 +74,4 @@ def test_split_repos_exported_from_compat_path() -> None:
     assert ArtifactJobRepository is JobArtifact
     assert FactRepository is KnowledgeFact
     assert ProjectKnowledgeRepository is KnowledgeItems
+    assert PresentationRepository is PresentationRepo
