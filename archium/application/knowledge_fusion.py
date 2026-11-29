@@ -43,11 +43,11 @@ from archium.domain.knowledge_reference import (
     KnowledgeUsage,
 )
 from archium.domain.project_knowledge import ProjectKnowledgeItem
-from archium.infrastructure.database.repositories import (
-    DocumentRepository,
+from archium.infrastructure.database.knowledge_repositories import (
     FactRepository,
     ProjectKnowledgeRepository,
 )
+from archium.infrastructure.database.repositories import DocumentRepository
 from archium.infrastructure.vector.chroma_store import VectorSearchHit
 from archium.logging import get_logger
 

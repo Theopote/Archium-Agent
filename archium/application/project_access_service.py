@@ -13,10 +13,8 @@ from archium.domain.access import (
 )
 from archium.domain.project import Project
 from archium.exceptions import AccessDeniedError
-from archium.infrastructure.database.repositories import (
-    ProjectMemberRepository,
-    ProjectRepository,
-)
+from archium.infrastructure.database.access_repositories import ProjectMemberRepository
+from archium.infrastructure.database.repositories import ProjectRepository
 
 
 class ProjectAccessService:

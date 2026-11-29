@@ -22,10 +22,8 @@ from archium.domain.presentation_manuscript import (
 )
 from archium.domain.project_knowledge import ProjectKnowledgeItem
 from archium.exceptions import WorkflowError
-from archium.infrastructure.database.repositories import (
-    PresentationManuscriptRepository,
-    ProjectKnowledgeRepository,
-)
+from archium.infrastructure.database.knowledge_repositories import ProjectKnowledgeRepository
+from archium.infrastructure.database.repositories import PresentationManuscriptRepository
 
 
 def outline_plan_from_manuscript(

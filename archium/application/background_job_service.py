@@ -11,7 +11,7 @@ from archium.domain.background_job import (
     BackgroundJobKind,
     BackgroundJobStatus,
 )
-from archium.infrastructure.database.repositories import BackgroundJobRepository
+from archium.infrastructure.database.job_repositories import BackgroundJobRepository
 
 
 class BackgroundJobService:

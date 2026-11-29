@@ -34,11 +34,11 @@ def build_project_process_board(
 
 def _research_pointer(session: SessionLike, project_id: UUID) -> ProcessPointer:
     session = session_of(session)
-    from archium.infrastructure.database.repositories import (
-        DocumentRepository,
+    from archium.infrastructure.database.knowledge_repositories import (
         FactRepository,
         ProjectKnowledgeRepository,
     )
+    from archium.infrastructure.database.repositories import DocumentRepository
 
     docs = DocumentRepository(session).list_by_project(project_id)
     facts = FactRepository(session).list_by_project(project_id)

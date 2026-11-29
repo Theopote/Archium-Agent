@@ -15,11 +15,11 @@ from archium.application.unit_of_work import SessionLike, session_of
 from archium.domain.enums import KnowledgeItemStatus, VerificationStatus
 from archium.domain.fact import ProjectFact
 from archium.domain.project_knowledge import ProjectKnowledgeItem
-from archium.infrastructure.database.repositories import (
-    DocumentRepository,
+from archium.infrastructure.database.knowledge_repositories import (
     FactRepository,
     ProjectKnowledgeRepository,
 )
+from archium.infrastructure.database.repositories import DocumentRepository
 
 
 def _project_name(session: SessionLike, project_id: UUID) -> str:

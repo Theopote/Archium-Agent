@@ -13,7 +13,7 @@ from archium.domain.enums import VerificationStatus
 from archium.domain.fact import FactValue, ProjectFact
 from archium.domain.fact_ledger import STANDARD_FACT_KEYS
 from archium.exceptions import WorkflowError
-from archium.infrastructure.database.repositories import FactRepository
+from archium.infrastructure.database.knowledge_repositories import FactRepository
 from archium.infrastructure.llm.base import LLMProvider
 
 

@@ -9,7 +9,7 @@ from archium.application.unit_of_work import SessionLike, session_of
 from archium.domain.enums import VerificationStatus
 from archium.domain.fact import FactValue, ProjectFact
 from archium.domain.fact_ledger import SEMANTIC_ALIAS_GROUPS
-from archium.infrastructure.database.repositories import FactRepository
+from archium.infrastructure.database.knowledge_repositories import FactRepository
 from archium.logging import get_logger
 
 logger = get_logger(__name__, operation="fact_validation")

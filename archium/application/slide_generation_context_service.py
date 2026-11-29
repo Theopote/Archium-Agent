@@ -23,7 +23,8 @@ from archium.domain.presentation_manuscript import (
 from archium.domain.slide import SlideSpec
 from archium.domain.slide_generation_context import SlideGenerationContext
 from archium.domain.visual.architectural_content_schema import ArchitecturalContentSchema
-from archium.infrastructure.database.repositories import AssetRepository, FactRepository
+from archium.infrastructure.database.knowledge_repositories import FactRepository
+from archium.infrastructure.database.repositories import AssetRepository
 
 
 def _tokenize(text: str) -> set[str]:

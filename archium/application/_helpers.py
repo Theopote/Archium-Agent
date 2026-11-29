@@ -26,7 +26,8 @@ from archium.domain.presentation_manuscript import PresentationManuscript
 from archium.domain.project_knowledge import SourceCitation
 from archium.domain.slide import SlideSpec, VisualRequirement
 from archium.domain.visual.layout_evidence_item import LayoutEvidenceItem
-from archium.infrastructure.database.repositories import DocumentRepository, FactRepository
+from archium.infrastructure.database.knowledge_repositories import FactRepository
+from archium.infrastructure.database.repositories import DocumentRepository
 from archium.infrastructure.llm.presentation_schemas import (
     BriefDraft,
     CitationDraft,

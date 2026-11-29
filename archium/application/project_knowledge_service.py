@@ -22,11 +22,11 @@ from archium.domain.enums import (
 from archium.domain.fact import ProjectFact
 from archium.domain.project_knowledge import ProjectKnowledgeItem, SourceCitation
 from archium.exceptions import WorkflowError
-from archium.infrastructure.database.repositories import (
-    DocumentRepository,
+from archium.infrastructure.database.knowledge_repositories import (
     FactRepository,
     ProjectKnowledgeRepository,
 )
+from archium.infrastructure.database.repositories import DocumentRepository
 
 
 @dataclass

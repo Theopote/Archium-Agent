@@ -14,7 +14,7 @@ from archium.domain.document import SourceDocument
 from archium.domain.enums import VerificationStatus
 from archium.domain.fact import ProjectFact
 from archium.domain.fact_ledger import STANDARD_FACT_KEY_MAP
-from archium.infrastructure.database.repositories import FactRepository
+from archium.infrastructure.database.knowledge_repositories import FactRepository
 from archium.logging import get_logger
 
 logger = get_logger(__name__, operation="cad_spatial_facts")

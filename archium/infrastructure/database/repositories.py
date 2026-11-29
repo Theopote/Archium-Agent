@@ -9,36 +9,24 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from archium.domain.access import ProjectInvite, ProjectMember
-from archium.domain.artifact_job import ArtifactJob
 from archium.domain.asset import Asset
-from archium.domain.background_job import BackgroundJob, BackgroundJobStatus
 from archium.domain.concept_direction import ConceptDirection
 from archium.domain.cultural_narrative import CulturalNarrativePlan
 from archium.domain.delivery_record import DeliveryRecord
 from archium.domain.document import DocumentChunk, SourceDocument
 from archium.domain.enums import (
-    ArchitectureCaseStatus,
     ProjectStatus,
     ReviewStatus,
     RevisionEntityType,
 )
 from archium.domain.exploration_session import ExplorationSession
-from archium.domain.fact import ProjectFact
-from archium.domain.knowledge_graph import (
-    ConfirmedEdgeStatus,
-    ConfirmedKnowledgeEdge,
-    KnowledgeRelationKind,
-)
 from archium.domain.outline import OutlinePlan
 from archium.domain.outline_approval_record import OutlineApprovalRecord
 from archium.domain.planning_session import PlanningSession
 from archium.domain.presentation import Presentation, PresentationBrief, Storyline
 from archium.domain.presentation_manuscript import PresentationManuscript
 from archium.domain.project import Project
-from archium.domain.project_architecture_case import ProjectArchitectureCase
 from archium.domain.project_event import ProjectEvent, ProjectEventType
-from archium.domain.project_knowledge import ProjectKnowledgeItem
 from archium.domain.reference_style import ReferenceStyleProfile
 from archium.domain.renovation_issue import RenovationIssueMap
 from archium.domain.review import ReviewIssue
@@ -50,16 +38,12 @@ from archium.domain.workflow import WorkflowRun
 from archium.exceptions import RepositoryError
 from archium.infrastructure.database import mappers
 from archium.infrastructure.database.models import (
-    ArchitectureCaseORM,
-    ArtifactJobORM,
     AssetORM,
-    BackgroundJobORM,
     ConceptDirectionORM,
     CulturalNarrativePlanORM,
     DeliveryRecordORM,
     DocumentChunkORM,
     ExplorationSessionORM,
-    KnowledgeGraphEdgeORM,
     LLMTraceORM,
     OutlineApprovalRecordORM,
     OutlinePlanORM,
@@ -68,10 +52,6 @@ from archium.infrastructure.database.models import (
     PresentationManuscriptORM,
     PresentationORM,
     ProjectEventORM,
-    ProjectFactORM,
-    ProjectInviteORM,
-    ProjectKnowledgeItemORM,
-    ProjectMemberORM,
     ProjectORM,
     ReferenceStyleProfileORM,
     RenovationIssueMapORM,
@@ -710,274 +690,6 @@ class PresentationRepository:
             raise
 
 
-class FactRepository:
-    """CRUD operations for project facts."""
-
-    def __init__(self, session: Session) -> None:
-        self._session = session
-
-    def create(self, fact: ProjectFact) -> ProjectFact:
-        try:
-            orm = mappers.project_fact_to_orm(fact)
-            self._session.add(orm)
-            self._session.flush()
-            return mappers.project_fact_to_domain(orm)
-        except IntegrityError as exc:
-            raise RepositoryError(f"Duplicate fact key '{fact.key}' for this project") from exc
-        except SQLAlchemyError as exc:
-            _handle_error("create fact", exc)
-            raise
-
-    def get_by_id(self, fact_id: UUID) -> ProjectFact | None:
-        orm = self._session.get(ProjectFactORM, fact_id)
-        return mappers.project_fact_to_domain(orm) if orm else None
-
-    def list_by_project(self, project_id: UUID) -> list[ProjectFact]:
-        stmt = (
-            select(ProjectFactORM)
-            .where(ProjectFactORM.project_id == project_id)
-            .order_by(ProjectFactORM.key)
-        )
-        return [mappers.project_fact_to_domain(row) for row in self._session.scalars(stmt)]
-
-    def get_by_project_key(self, project_id: UUID, key: str) -> ProjectFact | None:
-        normalized = key.strip().lower().replace(" ", "_")
-        stmt = select(ProjectFactORM).where(
-            ProjectFactORM.project_id == project_id,
-            ProjectFactORM.key == normalized,
-        )
-        orm = self._session.scalar(stmt)
-        return mappers.project_fact_to_domain(orm) if orm else None
-
-    def update(self, fact: ProjectFact) -> ProjectFact:
-        try:
-            orm = self._session.get(ProjectFactORM, fact.id)
-            if orm is None:
-                raise RepositoryError(f"Fact {fact.id} not found")
-            mappers.project_fact_to_orm(fact, orm)
-            self._session.flush()
-            return mappers.project_fact_to_domain(orm)
-        except RepositoryError:
-            raise
-        except SQLAlchemyError as exc:
-            _handle_error("update fact", exc)
-            raise
-
-    def delete(self, fact_id: UUID) -> bool:
-        try:
-            orm = self._session.get(ProjectFactORM, fact_id)
-            if orm is None:
-                return False
-            self._session.delete(orm)
-            self._session.flush()
-            return True
-        except SQLAlchemyError as exc:
-            _handle_error("delete fact", exc)
-            raise
-
-
-class ProjectKnowledgeRepository:
-    """CRUD operations for project knowledge items."""
-
-    def __init__(self, session: Session) -> None:
-        self._session = session
-
-    def create(self, item: ProjectKnowledgeItem) -> ProjectKnowledgeItem:
-        try:
-            orm = mappers.project_knowledge_item_to_orm(item)
-            self._session.add(orm)
-            self._session.flush()
-            return mappers.project_knowledge_item_to_domain(orm)
-        except SQLAlchemyError as exc:
-            _handle_error("create knowledge item", exc)
-            raise
-
-    def get_by_id(self, item_id: UUID) -> ProjectKnowledgeItem | None:
-        orm = self._session.get(ProjectKnowledgeItemORM, item_id)
-        return mappers.project_knowledge_item_to_domain(orm) if orm else None
-
-    def list_by_project(self, project_id: UUID) -> list[ProjectKnowledgeItem]:
-        stmt = (
-            select(ProjectKnowledgeItemORM)
-            .where(ProjectKnowledgeItemORM.project_id == project_id)
-            .order_by(ProjectKnowledgeItemORM.created_at.desc())
-        )
-        return [mappers.project_knowledge_item_to_domain(row) for row in self._session.scalars(stmt)]
-
-    def update(self, item: ProjectKnowledgeItem) -> ProjectKnowledgeItem:
-        try:
-            orm = self._session.get(ProjectKnowledgeItemORM, item.id)
-            if orm is None:
-                raise RepositoryError(f"Knowledge item {item.id} not found")
-            mappers.project_knowledge_item_to_orm(item, orm)
-            self._session.flush()
-            return mappers.project_knowledge_item_to_domain(orm)
-        except RepositoryError:
-            raise
-        except SQLAlchemyError as exc:
-            _handle_error("update knowledge item", exc)
-            raise
-
-    def delete(self, item_id: UUID) -> bool:
-        try:
-            orm = self._session.get(ProjectKnowledgeItemORM, item_id)
-            if orm is None:
-                return False
-            self._session.delete(orm)
-            self._session.flush()
-            return True
-        except SQLAlchemyError as exc:
-            _handle_error("delete knowledge item", exc)
-            raise
-
-
-class ArchitectureCaseRepository:
-    """CRUD for project-scoped ArchitectureCase rows."""
-
-    def __init__(self, session: Session) -> None:
-        self._session = session
-
-    def create(self, case: ProjectArchitectureCase) -> ProjectArchitectureCase:
-        try:
-            orm = mappers.architecture_case_to_orm(case)
-            self._session.add(orm)
-            self._session.flush()
-            return mappers.architecture_case_to_domain(orm)
-        except SQLAlchemyError as exc:
-            _handle_error("create architecture case", exc)
-            raise
-
-    def get_by_id(self, case_id: UUID) -> ProjectArchitectureCase | None:
-        orm = self._session.get(ArchitectureCaseORM, case_id)
-        return mappers.architecture_case_to_domain(orm) if orm else None
-
-    def get_by_slug(
-        self, project_id: UUID, slug: str
-    ) -> ProjectArchitectureCase | None:
-        stmt = select(ArchitectureCaseORM).where(
-            ArchitectureCaseORM.project_id == project_id,
-            ArchitectureCaseORM.slug == slug,
-        )
-        orm = self._session.scalars(stmt).first()
-        return mappers.architecture_case_to_domain(orm) if orm else None
-
-    def list_by_project(
-        self,
-        project_id: UUID,
-        *,
-        statuses: list[ArchitectureCaseStatus] | None = None,
-    ) -> list[ProjectArchitectureCase]:
-        stmt = select(ArchitectureCaseORM).where(
-            ArchitectureCaseORM.project_id == project_id
-        )
-        if statuses:
-            stmt = stmt.where(
-                ArchitectureCaseORM.status.in_([status.value for status in statuses])
-            )
-        stmt = stmt.order_by(ArchitectureCaseORM.updated_at.desc())
-        return [
-            mappers.architecture_case_to_domain(row)
-            for row in self._session.scalars(stmt)
-        ]
-
-    def update(self, case: ProjectArchitectureCase) -> ProjectArchitectureCase:
-        try:
-            orm = self._session.get(ArchitectureCaseORM, case.id)
-            if orm is None:
-                raise RepositoryError(f"Architecture case {case.id} not found")
-            mappers.architecture_case_to_orm(case, orm)
-            self._session.flush()
-            return mappers.architecture_case_to_domain(orm)
-        except RepositoryError:
-            raise
-        except SQLAlchemyError as exc:
-            _handle_error("update architecture case", exc)
-            raise
-
-    def delete(self, case_id: UUID) -> bool:
-        try:
-            orm = self._session.get(ArchitectureCaseORM, case_id)
-            if orm is None:
-                return False
-            self._session.delete(orm)
-            self._session.flush()
-            return True
-        except SQLAlchemyError as exc:
-            _handle_error("delete architecture case", exc)
-            raise
-
-
-class KnowledgeGraphEdgeRepository:
-    """CRUD for confirmed knowledge-graph edges."""
-
-    def __init__(self, session: Session) -> None:
-        self._session = session
-
-    def create(self, edge: ConfirmedKnowledgeEdge) -> ConfirmedKnowledgeEdge:
-        try:
-            orm = mappers.confirmed_knowledge_edge_to_orm(edge)
-            self._session.add(orm)
-            self._session.flush()
-            return mappers.confirmed_knowledge_edge_to_domain(orm)
-        except SQLAlchemyError as exc:
-            _handle_error("create knowledge graph edge", exc)
-            raise
-
-    def get_by_id(self, edge_id: UUID) -> ConfirmedKnowledgeEdge | None:
-        orm = self._session.get(KnowledgeGraphEdgeORM, edge_id)
-        return mappers.confirmed_knowledge_edge_to_domain(orm) if orm else None
-
-    def get_by_endpoints(
-        self,
-        project_id: UUID,
-        *,
-        relation: KnowledgeRelationKind,
-        source_ref: str,
-        target_ref: str,
-    ) -> ConfirmedKnowledgeEdge | None:
-        stmt = select(KnowledgeGraphEdgeORM).where(
-            KnowledgeGraphEdgeORM.project_id == project_id,
-            KnowledgeGraphEdgeORM.relation == relation.value,
-            KnowledgeGraphEdgeORM.source_ref == source_ref,
-            KnowledgeGraphEdgeORM.target_ref == target_ref,
-        )
-        orm = self._session.scalars(stmt).first()
-        return mappers.confirmed_knowledge_edge_to_domain(orm) if orm else None
-
-    def list_by_project(
-        self,
-        project_id: UUID,
-        *,
-        active_only: bool = True,
-    ) -> list[ConfirmedKnowledgeEdge]:
-        stmt = select(KnowledgeGraphEdgeORM).where(
-            KnowledgeGraphEdgeORM.project_id == project_id
-        )
-        if active_only:
-            stmt = stmt.where(
-                KnowledgeGraphEdgeORM.status == ConfirmedEdgeStatus.ACTIVE.value
-            )
-        stmt = stmt.order_by(KnowledgeGraphEdgeORM.updated_at.desc())
-        return [
-            mappers.confirmed_knowledge_edge_to_domain(row)
-            for row in self._session.scalars(stmt)
-        ]
-
-    def update(self, edge: ConfirmedKnowledgeEdge) -> ConfirmedKnowledgeEdge:
-        try:
-            orm = self._session.get(KnowledgeGraphEdgeORM, edge.id)
-            if orm is None:
-                raise RepositoryError(f"Knowledge graph edge {edge.id} not found")
-            mappers.confirmed_knowledge_edge_to_orm(edge, orm)
-            self._session.flush()
-            return mappers.confirmed_knowledge_edge_to_domain(orm)
-        except RepositoryError:
-            raise
-        except SQLAlchemyError as exc:
-            _handle_error("update knowledge graph edge", exc)
-            raise
-
-
 class AssetRepository:
     """CRUD operations for project assets."""
 
@@ -1482,59 +1194,6 @@ class DeliveryRecordRepository:
         return [mappers.delivery_record_to_domain(row) for row in self._session.scalars(stmt)]
 
 
-class ArtifactJobRepository:
-    """CRUD for non-presentation artifact generation jobs."""
-
-    def __init__(self, session: Session) -> None:
-        self._session = session
-
-    def create(self, job: ArtifactJob) -> ArtifactJob:
-        try:
-            orm = mappers.artifact_job_to_orm(job)
-            self._session.add(orm)
-            self._session.flush()
-            return mappers.artifact_job_to_domain(orm)
-        except SQLAlchemyError as exc:
-            _handle_error("create artifact job", exc)
-            raise
-
-    def update(self, job: ArtifactJob) -> ArtifactJob:
-        try:
-            orm = self._session.get(ArtifactJobORM, job.id)
-            if orm is None:
-                raise RepositoryError(f"Artifact job {job.id} not found")
-            mappers.artifact_job_to_orm(job, orm)
-            self._session.flush()
-            return mappers.artifact_job_to_domain(orm)
-        except SQLAlchemyError as exc:
-            _handle_error("update artifact job", exc)
-            raise
-
-    def get(self, job_id: UUID) -> ArtifactJob | None:
-        orm = self._session.get(ArtifactJobORM, job_id)
-        if orm is None:
-            return None
-        return mappers.artifact_job_to_domain(orm)
-
-    def list_by_mission(self, mission_id: UUID, *, limit: int = 50) -> list[ArtifactJob]:
-        stmt = (
-            select(ArtifactJobORM)
-            .where(ArtifactJobORM.mission_id == mission_id)
-            .order_by(ArtifactJobORM.created_at.desc())
-            .limit(limit)
-        )
-        return [mappers.artifact_job_to_domain(row) for row in self._session.scalars(stmt)]
-
-    def list_by_project(self, project_id: UUID, *, limit: int = 50) -> list[ArtifactJob]:
-        stmt = (
-            select(ArtifactJobORM)
-            .where(ArtifactJobORM.project_id == project_id)
-            .order_by(ArtifactJobORM.created_at.desc())
-            .limit(limit)
-        )
-        return [mappers.artifact_job_to_domain(row) for row in self._session.scalars(stmt)]
-
-
 class ConceptDirectionRepository:
     """CRUD for concept design-iteration direction drafts."""
 
@@ -1953,219 +1612,18 @@ class LLMTraceRepository:
             ],
         }
 
-
-class BackgroundJobRepository:
-    """Durable background job queue."""
-
-    def __init__(self, session: Session) -> None:
-        self._session = session
-
-    def create(self, job: BackgroundJob) -> BackgroundJob:
-        try:
-            orm = mappers.background_job_to_orm(job)
-            self._session.add(orm)
-            self._session.flush()
-            return mappers.background_job_to_domain(orm)
-        except SQLAlchemyError as exc:
-            _handle_error("create background job", exc)
-            raise
-
-    def update(self, job: BackgroundJob) -> BackgroundJob:
-        try:
-            orm = self._session.get(BackgroundJobORM, job.id)
-            if orm is None:
-                raise RepositoryError(f"BackgroundJob {job.id} not found")
-            mappers.background_job_to_orm(job, orm)
-            self._session.flush()
-            return mappers.background_job_to_domain(orm)
-        except RepositoryError:
-            raise
-        except SQLAlchemyError as exc:
-            _handle_error("update background job", exc)
-            raise
-
-    def get_by_id(self, job_id: UUID) -> BackgroundJob | None:
-        orm = self._session.get(BackgroundJobORM, job_id)
-        return mappers.background_job_to_domain(orm) if orm else None
-
-    def get_by_idempotency_key(
-        self,
-        project_id: UUID,
-        idempotency_key: str,
-    ) -> BackgroundJob | None:
-        key = idempotency_key.strip()
-        if not key:
-            return None
-        stmt = (
-            select(BackgroundJobORM)
-            .where(BackgroundJobORM.project_id == project_id)
-            .where(BackgroundJobORM.idempotency_key == key)
-            .limit(1)
-        )
-        orm = self._session.scalars(stmt).first()
-        return mappers.background_job_to_domain(orm) if orm else None
-
-    def claim_next(self) -> BackgroundJob | None:
-        """Atomically claim the oldest queued job that is not cancel-requested."""
-        try:
-            stmt = (
-                select(BackgroundJobORM)
-                .where(BackgroundJobORM.status == BackgroundJobStatus.QUEUED.value)
-                .where(BackgroundJobORM.cancel_requested.is_(False))
-                .order_by(BackgroundJobORM.created_at.asc())
-                .limit(1)
-            )
-            orm = self._session.scalars(stmt).first()
-            if orm is None:
-                return None
-            job = mappers.background_job_to_domain(orm)
-            if job.cancel_requested:
-                job.mark_cancelled(message=job.message or "cancelled before claim")
-                return self.update(job)
-            job.mark_running(message=job.message or "running")
-            return self.update(job)
-        except SQLAlchemyError as exc:
-            _handle_error("claim background job", exc)
-            raise
-
-    def list_for_project(
-        self,
-        project_id: UUID,
-        *,
-        limit: int = 24,
-        status: BackgroundJobStatus | None = None,
-    ) -> list[BackgroundJob]:
-        stmt = (
-            select(BackgroundJobORM)
-            .where(BackgroundJobORM.project_id == project_id)
-            .order_by(BackgroundJobORM.created_at.desc())
-            .limit(limit)
-        )
-        if status is not None:
-            stmt = stmt.where(BackgroundJobORM.status == status.value)
-        return [mappers.background_job_to_domain(row) for row in self._session.scalars(stmt)]
-
-
-class ProjectMemberRepository:
-    """Project membership / RBAC persistence."""
-
-    def __init__(self, session: Session) -> None:
-        self._session = session
-
-    def create(self, member: ProjectMember) -> ProjectMember:
-        try:
-            orm = mappers.project_member_to_orm(member)
-            self._session.add(orm)
-            self._session.flush()
-            return mappers.project_member_to_domain(orm)
-        except SQLAlchemyError as exc:
-            _handle_error("create project member", exc)
-            raise
-
-    def update(self, member: ProjectMember) -> ProjectMember:
-        try:
-            orm = self._session.get(ProjectMemberORM, member.id)
-            if orm is None:
-                raise RepositoryError(f"ProjectMember {member.id} not found")
-            mappers.project_member_to_orm(member, orm)
-            self._session.flush()
-            return mappers.project_member_to_domain(orm)
-        except RepositoryError:
-            raise
-        except SQLAlchemyError as exc:
-            _handle_error("update project member", exc)
-            raise
-
-    def get_by_project_actor(
-        self, project_id: UUID, actor_id: str
-    ) -> ProjectMember | None:
-        stmt = (
-            select(ProjectMemberORM)
-            .where(
-                ProjectMemberORM.project_id == project_id,
-                ProjectMemberORM.actor_id == actor_id,
-            )
-            .limit(1)
-        )
-        orm = self._session.scalars(stmt).first()
-        return mappers.project_member_to_domain(orm) if orm else None
-
-    def list_for_project(self, project_id: UUID) -> list[ProjectMember]:
-        stmt = (
-            select(ProjectMemberORM)
-            .where(ProjectMemberORM.project_id == project_id)
-            .order_by(ProjectMemberORM.created_at.asc())
-        )
-        return [mappers.project_member_to_domain(row) for row in self._session.scalars(stmt)]
-
-    def list_project_ids_for_actor(self, actor_id: str) -> list[UUID]:
-        stmt = (
-            select(ProjectMemberORM.project_id)
-            .where(ProjectMemberORM.actor_id == actor_id)
-            .order_by(ProjectMemberORM.updated_at.desc())
-        )
-        return list(self._session.scalars(stmt).all())
-
-    def delete(self, member_id: UUID) -> bool:
-        try:
-            orm = self._session.get(ProjectMemberORM, member_id)
-            if orm is None:
-                return False
-            self._session.delete(orm)
-            self._session.flush()
-            return True
-        except SQLAlchemyError as exc:
-            _handle_error("delete project member", exc)
-            raise
-
-
-class ProjectInviteRepository:
-    """Project invite code persistence."""
-
-    def __init__(self, session: Session) -> None:
-        self._session = session
-
-    def create(self, invite: ProjectInvite) -> ProjectInvite:
-        try:
-            orm = mappers.project_invite_to_orm(invite)
-            self._session.add(orm)
-            self._session.flush()
-            return mappers.project_invite_to_domain(orm)
-        except SQLAlchemyError as exc:
-            _handle_error("create project invite", exc)
-            raise
-
-    def update(self, invite: ProjectInvite) -> ProjectInvite:
-        try:
-            orm = self._session.get(ProjectInviteORM, invite.id)
-            if orm is None:
-                raise RepositoryError(f"ProjectInvite {invite.id} not found")
-            mappers.project_invite_to_orm(invite, orm)
-            self._session.flush()
-            return mappers.project_invite_to_domain(orm)
-        except RepositoryError:
-            raise
-        except SQLAlchemyError as exc:
-            _handle_error("update project invite", exc)
-            raise
-
-    def get_by_id(self, invite_id: UUID) -> ProjectInvite | None:
-        orm = self._session.get(ProjectInviteORM, invite_id)
-        return mappers.project_invite_to_domain(orm) if orm else None
-
-    def get_by_code(self, code: str) -> ProjectInvite | None:
-        key = (code or "").strip().upper()
-        if not key:
-            return None
-        stmt = select(ProjectInviteORM).where(ProjectInviteORM.code == key).limit(1)
-        orm = self._session.scalars(stmt).first()
-        return mappers.project_invite_to_domain(orm) if orm else None
-
-    def list_for_project(self, project_id: UUID, *, limit: int = 20) -> list[ProjectInvite]:
-        stmt = (
-            select(ProjectInviteORM)
-            .where(ProjectInviteORM.project_id == project_id)
-            .order_by(ProjectInviteORM.created_at.desc())
-            .limit(limit)
-        )
-        return [mappers.project_invite_to_domain(row) for row in self._session.scalars(stmt)]
+# Aggregate splits (compat re-exports — prefer importing from dedicated modules)
+from archium.infrastructure.database.knowledge_repositories import (  # noqa: E402
+    ArchitectureCaseRepository,
+    FactRepository,
+    KnowledgeGraphEdgeRepository,
+    ProjectKnowledgeRepository,
+)
+from archium.infrastructure.database.access_repositories import (  # noqa: E402
+    ProjectInviteRepository,
+    ProjectMemberRepository,
+)
+from archium.infrastructure.database.job_repositories import (  # noqa: E402
+    ArtifactJobRepository,
+    BackgroundJobRepository,
+)

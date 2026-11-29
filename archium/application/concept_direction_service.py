@@ -582,9 +582,7 @@ class ConceptDirectionService:
                 self._session, project_id
             )
             if not research_summaries:
-                from archium.infrastructure.database.repositories import (
-                    ProjectKnowledgeRepository,
-                )
+                from archium.infrastructure.database.knowledge_repositories import ProjectKnowledgeRepository
 
                 for item in ProjectKnowledgeRepository(self._session).list_by_project(
                     project_id

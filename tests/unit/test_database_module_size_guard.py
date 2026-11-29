@@ -1,0 +1,70 @@
+"""Guard: keep database god-files from regrowing after aggregate splits."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+_DB = Path(__file__).resolve().parents[2] / "archium" / "infrastructure" / "database"
+
+# Soft ceilings — ratchet down as more aggregates are extracted.
+_MAX_LINES = {
+    "repositories.py": 1700,
+    "mappers.py": 1700,
+    "models.py": 1600,
+}
+
+# Extracted aggregates must stay present (prevent accidental merge-back).
+_REQUIRED_SPLIT_MODULES = (
+    "access_repositories.py",
+    "access_mappers.py",
+    "job_repositories.py",
+    "job_mappers.py",
+    "knowledge_repositories.py",
+    "knowledge_mappers.py",
+    "mission_repositories.py",
+    "mission_mappers.py",
+    "visual_repositories.py",
+    "visual_mappers.py",
+)
+
+
+def test_database_god_files_under_line_ceiling() -> None:
+    for name, ceiling in _MAX_LINES.items():
+        path = _DB / name
+        lines = len(path.read_text(encoding="utf-8").splitlines())
+        assert lines <= ceiling, f"{name} has {lines} lines (ceiling {ceiling})"
+
+
+def test_database_aggregate_split_modules_exist() -> None:
+    missing = [name for name in _REQUIRED_SPLIT_MODULES if not (_DB / name).is_file()]
+    assert missing == [], f"missing aggregate DB modules: {missing}"
+
+
+def test_split_repos_exported_from_compat_path() -> None:
+    from archium.infrastructure.database.access_repositories import (
+        ProjectInviteRepository as AccessInvite,
+        ProjectMemberRepository as AccessMember,
+    )
+    from archium.infrastructure.database.job_repositories import (
+        ArtifactJobRepository as JobArtifact,
+        BackgroundJobRepository as JobBackground,
+    )
+    from archium.infrastructure.database.knowledge_repositories import (
+        FactRepository as KnowledgeFact,
+        ProjectKnowledgeRepository as KnowledgeItems,
+    )
+    from archium.infrastructure.database.repositories import (
+        ArtifactJobRepository,
+        BackgroundJobRepository,
+        FactRepository,
+        ProjectInviteRepository,
+        ProjectKnowledgeRepository,
+        ProjectMemberRepository,
+    )
+
+    assert ProjectMemberRepository is AccessMember
+    assert ProjectInviteRepository is AccessInvite
+    assert BackgroundJobRepository is JobBackground
+    assert ArtifactJobRepository is JobArtifact
+    assert FactRepository is KnowledgeFact
+    assert ProjectKnowledgeRepository is KnowledgeItems

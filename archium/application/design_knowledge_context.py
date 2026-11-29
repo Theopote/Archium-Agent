@@ -10,7 +10,7 @@ from archium.domain.design_knowledge import DesignKnowledge
 from archium.domain.enums import InformationOrigin, KnowledgeItemStatus
 from archium.domain.intent.design_intent import DesignIntent
 from archium.domain.research_question import ResearchQuestion
-from archium.infrastructure.database.repositories import ProjectKnowledgeRepository
+from archium.infrastructure.database.knowledge_repositories import ProjectKnowledgeRepository
 
 
 def list_design_knowledge_for_project(

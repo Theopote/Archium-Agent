@@ -20,7 +20,7 @@ from archium.domain.fact_ledger import (
     STANDARD_FACT_KEY_MAP,
     STANDARD_FACT_KEYS,
 )
-from archium.infrastructure.database.repositories import FactRepository
+from archium.infrastructure.database.knowledge_repositories import FactRepository
 from archium.infrastructure.llm.base import LLMProvider, LLMRequest
 from archium.infrastructure.llm.presentation_schemas import (
     CitationDraft,

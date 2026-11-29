@@ -4,10 +4,7 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from archium.domain.access import ProjectInvite, ProjectMember
-from archium.domain.artifact_job import ArtifactJob
 from archium.domain.asset import Asset
-from archium.domain.background_job import BackgroundJob
 from archium.domain.citation import Citation
 from archium.domain.concept_direction import ConceptDirection
 from archium.domain.concept_visual_prompt import ConceptVisualPrompt
@@ -19,17 +16,11 @@ from archium.domain.delivery_record import DeliveryRecord
 from archium.domain.document import DocumentChunk, SourceDocument
 from archium.domain.enums import (
     ApprovalStatus,
-    ArchitectureCaseStatus,
-    ArtifactJobStatus,
     AssetType,
     ConceptDirectionStatus,
     DeckDeliveryStatus,
-    DeliverableType,
     DocumentType,
     ExplorationSessionStatus,
-    InformationOrigin,
-    InformationReliability,
-    KnowledgeItemStatus,
     OutlineAudienceMode,
     PlanningSessionStatus,
     PresentationStatus,
@@ -48,18 +39,10 @@ from archium.domain.enums import (
     SlideDeliveryStatus,
     SlideStatus,
     SlideType,
-    VerificationStatus,
     WorkflowStatus,
 )
 from archium.domain.exploration_session import ExplorationSession
-from archium.domain.fact import FactValue, ProjectFact
 from archium.domain.intent.idea_seed import IdeaSeed
-from archium.domain.knowledge_graph import (
-    ConfirmedEdgeSource,
-    ConfirmedEdgeStatus,
-    ConfirmedKnowledgeEdge,
-    KnowledgeRelationKind,
-)
 from archium.domain.memory import UserPreference
 from archium.domain.narrative_arc import NarrativeArc
 from archium.domain.organization import Organization
@@ -76,9 +59,8 @@ from archium.domain.presentation import (
 )
 from archium.domain.presentation_manuscript import PresentationManuscript
 from archium.domain.project import Project
-from archium.domain.project_architecture_case import ProjectArchitectureCase
 from archium.domain.project_event import ProjectEvent
-from archium.domain.project_knowledge import ProjectKnowledgeItem, SourceCitation
+from archium.domain.project_knowledge import SourceCitation
 from archium.domain.reasoning_artifact import (
     dump_reasoning_storage,
     parse_reasoning_storage,
@@ -102,17 +84,13 @@ from archium.domain.visual.visual_grammar import coerce_page_archetype
 from archium.domain.visual_qa import VisualQAReport
 from archium.domain.workflow import WorkflowRun
 from archium.infrastructure.database.models import (
-    ArchitectureCaseORM,
-    ArtifactJobORM,
     AssetORM,
-    BackgroundJobORM,
     ChapterORM,
     ConceptDirectionORM,
     CulturalNarrativePlanORM,
     DeliveryRecordORM,
     DocumentChunkORM,
     ExplorationSessionORM,
-    KnowledgeGraphEdgeORM,
     LLMTraceORM,
     OrganizationORM,
     OutlineApprovalRecordORM,
@@ -122,10 +100,6 @@ from archium.infrastructure.database.models import (
     PresentationManuscriptORM,
     PresentationORM,
     ProjectEventORM,
-    ProjectFactORM,
-    ProjectInviteORM,
-    ProjectKnowledgeItemORM,
-    ProjectMemberORM,
     ProjectORM,
     ReferenceStyleProfileORM,
     RenovationIssueMapORM,
@@ -359,109 +333,6 @@ def document_chunk_to_orm(
     target.chunk_index = domain.chunk_index
     target.metadata_json = domain.metadata
     return target
-
-
-# ── ProjectFact ────────────────────────────────────────────────
-
-
-def project_fact_to_domain(orm: ProjectFactORM) -> ProjectFact:
-    value: FactValue = orm.value_json  # type: ignore[assignment]
-    alternates = list(orm.alternate_values_json or [])
-    return ProjectFact(
-        id=orm.id,
-        project_id=orm.project_id,
-        key=orm.key,
-        label=orm.label,
-        value=value,
-        unit=orm.unit,
-        category=orm.category,
-        confidence=orm.confidence,
-        verification_status=VerificationStatus(orm.verification_status),
-        conflict_group=orm.conflict_group,
-        alternate_values=alternates,  # type: ignore[arg-type]
-        source_citations=citations_from_json(orm.source_citations_json),
-        created_at=orm.created_at,
-        updated_at=orm.updated_at,
-    )
-
-
-def project_fact_to_orm(domain: ProjectFact, orm: ProjectFactORM | None = None) -> ProjectFactORM:
-    target = orm or ProjectFactORM(id=domain.id)
-    target.project_id = domain.project_id
-    target.key = domain.key
-    target.label = domain.label
-    target.value_json = domain.value
-    target.unit = domain.unit
-    target.category = domain.category
-    target.confidence = domain.confidence
-    target.verification_status = domain.verification_status.value
-    target.conflict_group = domain.conflict_group
-    target.alternate_values_json = list(domain.alternate_values)
-    target.source_citations_json = citations_to_json(domain.source_citations)
-    target.created_at = domain.created_at
-    target.updated_at = domain.updated_at
-    return target
-
-
-# ── ProjectKnowledgeItem ───────────────────────────────────────
-
-
-def project_knowledge_item_to_domain(orm: ProjectKnowledgeItemORM) -> ProjectKnowledgeItem:
-    from archium.domain.design_knowledge import DesignKnowledge
-
-    design_knowledge = None
-    raw = getattr(orm, "design_knowledge_json", None)
-    if isinstance(raw, dict) and raw:
-        try:
-            design_knowledge = DesignKnowledge.model_validate(raw)
-        except Exception:  # noqa: BLE001 — tolerate legacy/partial JSON
-            design_knowledge = None
-    return ProjectKnowledgeItem(
-        id=orm.id,
-        project_id=orm.project_id,
-        statement=orm.statement,
-        origin=InformationOrigin(orm.origin),
-        reliability=InformationReliability(orm.reliability),
-        source_citations=source_citations_from_json(orm.source_citations_json),
-        applies_to_current_project=orm.applies_to_current_project,
-        requires_user_confirmation=orm.requires_user_confirmation,
-        conflict_group=orm.conflict_group,
-        status=KnowledgeItemStatus(orm.status),
-        category=orm.category,
-        linked_fact_id=orm.linked_fact_id,
-        design_knowledge=design_knowledge,
-        created_at=orm.created_at,
-        updated_at=orm.updated_at,
-    )
-
-
-def project_knowledge_item_to_orm(
-    domain: ProjectKnowledgeItem,
-    orm: ProjectKnowledgeItemORM | None = None,
-) -> ProjectKnowledgeItemORM:
-    target = orm or ProjectKnowledgeItemORM(id=domain.id)
-    target.project_id = domain.project_id
-    target.statement = domain.statement
-    target.origin = domain.origin.value
-    target.reliability = domain.reliability.value
-    target.source_citations_json = source_citations_to_json(domain.source_citations)
-    target.applies_to_current_project = domain.applies_to_current_project
-    target.requires_user_confirmation = domain.requires_user_confirmation
-    target.conflict_group = domain.conflict_group
-    target.status = domain.status.value
-    target.category = domain.category
-    target.linked_fact_id = domain.linked_fact_id
-    if domain.design_knowledge is not None:
-        target.design_knowledge_json = domain.design_knowledge.model_dump(mode="json")
-    else:
-        target.design_knowledge_json = None
-    target.created_at = domain.created_at
-    target.updated_at = domain.updated_at
-    return target
-
-
-# ── Presentation ───────────────────────────────────────────────
-
 
 def presentation_to_domain(orm: PresentationORM) -> Presentation:
     raw_delivery = getattr(orm, "delivery_status", None) or "ready"
@@ -1335,64 +1206,6 @@ def delivery_record_to_orm(
     return target
 
 
-def artifact_job_to_domain(orm: ArtifactJobORM) -> ArtifactJob:
-    return ArtifactJob(
-        id=orm.id,
-        project_id=orm.project_id,
-        mission_id=orm.mission_id,
-        deliverable_id=orm.deliverable_id,
-        deliverable_title=orm.deliverable_title or "",
-        deliverable_type=DeliverableType(orm.deliverable_type),
-        request_kind=orm.request_kind or "other",
-        status=ArtifactJobStatus(orm.status),
-        message=orm.message or "",
-        warnings=list(orm.warnings_json or []),
-        plan_json=dict(orm.plan_json or {}),
-        title=orm.title or "",
-        payload_json=dict(orm.payload_json or {}),
-        markdown=orm.markdown or "",
-        json_path=orm.json_path,
-        markdown_path=orm.markdown_path,
-        docx_path=orm.docx_path,
-        error_message=orm.error_message,
-        started_at=orm.started_at,
-        completed_at=orm.completed_at,
-        created_at=orm.created_at,
-        updated_at=orm.updated_at,
-    )
-
-
-def artifact_job_to_orm(
-    domain: ArtifactJob,
-    orm: ArtifactJobORM | None = None,
-) -> ArtifactJobORM:
-    target = orm or ArtifactJobORM(id=domain.id)
-    target.project_id = domain.project_id
-    target.mission_id = domain.mission_id
-    target.deliverable_id = domain.deliverable_id
-    target.deliverable_title = domain.deliverable_title
-    target.deliverable_type = domain.deliverable_type.value
-    target.request_kind = domain.request_kind
-    target.status = domain.status.value
-    target.message = domain.message
-    target.warnings_json = list(domain.warnings)
-    target.plan_json = dict(domain.plan_json)
-    target.title = domain.title
-    target.payload_json = dict(domain.payload_json)
-    target.markdown = domain.markdown
-    target.json_path = domain.json_path
-    target.markdown_path = domain.markdown_path
-    target.docx_path = domain.docx_path
-    target.error_message = domain.error_message
-    target.started_at = domain.started_at
-    target.completed_at = domain.completed_at
-    if domain.created_at is not None:
-        target.created_at = domain.created_at
-    if domain.updated_at is not None:
-        target.updated_at = domain.updated_at
-    return target
-
-
 def concept_direction_to_domain(orm: ConceptDirectionORM) -> ConceptDirection:
     visual_raw = getattr(orm, "visual_prompt_json", None)
     visual = None
@@ -1507,102 +1320,6 @@ def concept_direction_to_orm(
     target.status = domain.status.value
     target.sort_order = domain.sort_order
     target.source = domain.source
-    if domain.created_at is not None:
-        target.created_at = domain.created_at
-    if domain.updated_at is not None:
-        target.updated_at = domain.updated_at
-    return target
-
-
-def architecture_case_to_domain(orm: ArchitectureCaseORM) -> ProjectArchitectureCase:
-    return ProjectArchitectureCase(
-        id=orm.id,
-        project_id=orm.project_id,
-        slug=orm.slug,
-        status=ArchitectureCaseStatus(orm.status),
-        source_knowledge_item_id=orm.source_knowledge_item_id,
-        name=orm.name,
-        architect=orm.architect or "",
-        location=orm.location or "",
-        year=orm.year or "",
-        building_type=orm.building_type or "",
-        context=orm.context or "",
-        design_problem=orm.design_problem or "",
-        strategy=orm.strategy or "",
-        spatial_logic=orm.spatial_logic or "",
-        material_language=orm.material_language or "",
-        atmosphere=orm.atmosphere or "",
-        transferable_principles=list(orm.transferable_principles_json or []),
-        risks=list(orm.risks_json or []),
-        tags=list(orm.tags_json or []),
-        created_at=orm.created_at,
-        updated_at=orm.updated_at,
-    )
-
-
-def architecture_case_to_orm(
-    domain: ProjectArchitectureCase,
-    orm: ArchitectureCaseORM | None = None,
-) -> ArchitectureCaseORM:
-    target = orm or ArchitectureCaseORM(id=domain.id)
-    target.project_id = domain.project_id
-    target.slug = domain.slug
-    target.status = domain.status.value
-    target.source_knowledge_item_id = domain.source_knowledge_item_id
-    target.name = domain.name
-    target.architect = domain.architect
-    target.location = domain.location
-    target.year = domain.year
-    target.building_type = domain.building_type
-    target.context = domain.context
-    target.design_problem = domain.design_problem
-    target.strategy = domain.strategy
-    target.spatial_logic = domain.spatial_logic
-    target.material_language = domain.material_language
-    target.atmosphere = domain.atmosphere
-    target.transferable_principles_json = list(domain.transferable_principles)
-    target.risks_json = list(domain.risks)
-    target.tags_json = list(domain.tags)
-    if domain.created_at is not None:
-        target.created_at = domain.created_at
-    if domain.updated_at is not None:
-        target.updated_at = domain.updated_at
-    return target
-
-
-def confirmed_knowledge_edge_to_domain(
-    orm: KnowledgeGraphEdgeORM,
-) -> ConfirmedKnowledgeEdge:
-    return ConfirmedKnowledgeEdge(
-        id=orm.id,
-        project_id=orm.project_id,
-        relation=KnowledgeRelationKind(orm.relation),
-        source_ref=orm.source_ref,
-        target_ref=orm.target_ref,
-        weight=float(orm.weight or 1.0),
-        evidence=orm.evidence or "",
-        status=ConfirmedEdgeStatus(orm.status),
-        source=ConfirmedEdgeSource(orm.source),
-        knowledge_item_id=orm.knowledge_item_id,
-        created_at=orm.created_at,
-        updated_at=orm.updated_at,
-    )
-
-
-def confirmed_knowledge_edge_to_orm(
-    domain: ConfirmedKnowledgeEdge,
-    orm: KnowledgeGraphEdgeORM | None = None,
-) -> KnowledgeGraphEdgeORM:
-    target = orm or KnowledgeGraphEdgeORM(id=domain.id)
-    target.project_id = domain.project_id
-    target.relation = domain.relation.value
-    target.source_ref = domain.source_ref
-    target.target_ref = domain.target_ref
-    target.weight = domain.weight
-    target.evidence = domain.evidence
-    target.status = domain.status.value
-    target.source = domain.source.value
-    target.knowledge_item_id = domain.knowledge_item_id
     if domain.created_at is not None:
         target.created_at = domain.created_at
     if domain.updated_at is not None:
@@ -1867,150 +1584,26 @@ def llm_trace_orm_to_dataclass(orm: LLMTraceORM) -> LLMTrace:
         metadata={str(k): str(v) for k, v in (orm.metadata_json or {}).items()},
     )
 
-
-def background_job_to_domain(orm: BackgroundJobORM) -> BackgroundJob:
-    from archium.domain.background_job import (
-        BackgroundJob,
-        BackgroundJobKind,
-        BackgroundJobStatus,
-    )
-
-    try:
-        kind = BackgroundJobKind(orm.kind)
-    except ValueError:
-        kind = BackgroundJobKind.GENERIC
-    try:
-        status = BackgroundJobStatus(orm.status)
-    except ValueError:
-        status = BackgroundJobStatus.QUEUED
-    return BackgroundJob(
-        id=orm.id,
-        project_id=orm.project_id,
-        kind=kind,
-        status=status,
-        label=orm.label or "",
-        progress_pct=int(orm.progress_pct or 0),
-        message=orm.message or "",
-        payload=dict(orm.payload_json or {}),
-        result=dict(orm.result_json or {}),
-        error_message=orm.error_message,
-        started_at=orm.started_at,
-        completed_at=orm.completed_at,
-        attempts=int(orm.attempts or 0),
-        idempotency_key=getattr(orm, "idempotency_key", None),
-        cancel_requested=bool(getattr(orm, "cancel_requested", False)),
-        created_at=orm.created_at,
-        updated_at=orm.updated_at,
-    )
-
-
-def background_job_to_orm(
-    domain: BackgroundJob,
-    orm: BackgroundJobORM | None = None,
-) -> BackgroundJobORM:
-    from archium.infrastructure.database.models import BackgroundJobORM
-
-    target = orm or BackgroundJobORM(id=domain.id)
-    target.project_id = domain.project_id
-    target.kind = domain.kind.value
-    target.status = domain.status.value
-    target.label = (domain.label or "")[:300]
-    target.progress_pct = int(domain.progress_pct or 0)
-    target.message = (domain.message or "")[:500]
-    target.payload_json = dict(domain.payload or {})
-    target.result_json = dict(domain.result or {})
-    target.error_message = domain.error_message
-    target.started_at = domain.started_at
-    target.completed_at = domain.completed_at
-    target.attempts = int(domain.attempts or 0)
-    target.idempotency_key = (domain.idempotency_key or None)
-    if target.idempotency_key is not None:
-        target.idempotency_key = target.idempotency_key[:200]
-    target.cancel_requested = bool(domain.cancel_requested)
-    if domain.created_at is not None:
-        target.created_at = domain.created_at
-    if domain.updated_at is not None:
-        target.updated_at = domain.updated_at
-    return target
-
-
-def project_member_to_domain(orm: ProjectMemberORM) -> ProjectMember:
-    from archium.domain.access import ProjectMember, ProjectRole
-
-    try:
-        role = ProjectRole(orm.role)
-    except ValueError:
-        role = ProjectRole.ARCHITECT
-    return ProjectMember(
-        id=orm.id,
-        project_id=orm.project_id,
-        actor_id=orm.actor_id,
-        display_name=orm.display_name or "",
-        role=role,
-        created_at=orm.created_at,
-        updated_at=orm.updated_at,
-    )
-
-
-def project_member_to_orm(
-    domain: ProjectMember,
-    orm: ProjectMemberORM | None = None,
-) -> ProjectMemberORM:
-    from archium.infrastructure.database.models import ProjectMemberORM
-
-    target = orm or ProjectMemberORM(id=domain.id)
-    target.project_id = domain.project_id
-    target.actor_id = domain.actor_id[:200]
-    target.display_name = (domain.display_name or "")[:200]
-    target.role = domain.role.value
-    if domain.created_at is not None:
-        target.created_at = domain.created_at
-    if domain.updated_at is not None:
-        target.updated_at = domain.updated_at
-    return target
-
-
-def project_invite_to_domain(orm: ProjectInviteORM) -> ProjectInvite:
-    from archium.domain.access import ProjectInvite, ProjectRole
-
-    try:
-        role = ProjectRole(orm.role)
-    except ValueError:
-        role = ProjectRole.REVIEWER
-    return ProjectInvite(
-        id=orm.id,
-        project_id=orm.project_id,
-        code=orm.code,
-        role=role,
-        created_by=orm.created_by or "local-user",
-        expires_at=orm.expires_at,
-        max_uses=int(orm.max_uses or 1),
-        use_count=int(orm.use_count or 0),
-        revoked=bool(orm.revoked),
-        label=orm.label or "",
-        created_at=orm.created_at,
-        updated_at=orm.updated_at,
-    )
-
-
-def project_invite_to_orm(
-    domain: ProjectInvite,
-    orm: ProjectInviteORM | None = None,
-) -> ProjectInviteORM:
-    from archium.infrastructure.database.models import ProjectInviteORM
-
-    target = orm or ProjectInviteORM(id=domain.id)
-    target.project_id = domain.project_id
-    target.code = domain.code[:40].upper()
-    target.role = domain.role.value
-    target.created_by = (domain.created_by or "local-user")[:200]
-    target.expires_at = domain.expires_at
-    target.max_uses = int(domain.max_uses or 1)
-    target.use_count = int(domain.use_count or 0)
-    target.revoked = bool(domain.revoked)
-    target.label = (domain.label or "")[:200]
-    if domain.created_at is not None:
-        target.created_at = domain.created_at
-    if domain.updated_at is not None:
-        target.updated_at = domain.updated_at
-    return target
+# Aggregate splits (compat re-exports)
+from archium.infrastructure.database.knowledge_mappers import (  # noqa: E402
+    architecture_case_to_domain,
+    architecture_case_to_orm,
+    confirmed_knowledge_edge_to_domain,
+    confirmed_knowledge_edge_to_orm,
+    project_fact_to_domain,
+    project_fact_to_orm,
+    project_knowledge_item_to_domain,
+    project_knowledge_item_to_orm,
+)
+from archium.infrastructure.database.access_mappers import (  # noqa: E402
+    project_invite_to_domain,
+    project_invite_to_orm,
+    project_member_to_domain,
+    project_member_to_orm,
+)
+from archium.infrastructure.database.job_mappers import (  # noqa: E402
+    artifact_job_to_domain,
+    artifact_job_to_orm,
+    background_job_to_domain,
+    background_job_to_orm,
+)

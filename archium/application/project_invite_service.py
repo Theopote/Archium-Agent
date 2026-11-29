@@ -18,7 +18,7 @@ from archium.domain.access import (
     ProjectRole,
 )
 from archium.exceptions import ValidationError
-from archium.infrastructure.database.repositories import ProjectInviteRepository
+from archium.infrastructure.database.access_repositories import ProjectInviteRepository
 from archium.logging import get_logger
 
 _INVITABLE_ROLES = frozenset(

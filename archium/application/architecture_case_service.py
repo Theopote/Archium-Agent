@@ -13,7 +13,7 @@ from archium.domain.enums import ArchitectureCaseStatus
 from archium.domain.project_architecture_case import ProjectArchitectureCase
 from archium.domain.project_knowledge import ProjectKnowledgeItem
 from archium.exceptions import WorkflowError
-from archium.infrastructure.database.repositories import ArchitectureCaseRepository
+from archium.infrastructure.database.knowledge_repositories import ArchitectureCaseRepository
 from archium.infrastructure.research.case_library.seeds import all_seed_cases
 
 _SLUG_STRIP = re.compile(r"[^a-zA-Z0-9_-]+")

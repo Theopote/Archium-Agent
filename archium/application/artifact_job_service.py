@@ -27,7 +27,8 @@ from archium.domain.enums import ArtifactJobStatus, DeliverableType
 from archium.domain.project_mission import ProjectMission
 from archium.exceptions import WorkflowError
 from archium.infrastructure.database.mission_repositories import MissionRepository
-from archium.infrastructure.database.repositories import ArtifactJobRepository, FactRepository
+from archium.infrastructure.database.job_repositories import ArtifactJobRepository
+from archium.infrastructure.database.knowledge_repositories import FactRepository
 
 
 @dataclass

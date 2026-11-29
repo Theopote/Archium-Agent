@@ -11,7 +11,7 @@ from archium.config.settings import Settings, get_settings
 from archium.domain.architectural_chunk import ArchitecturalChunkType
 from archium.domain.enums import KnowledgeItemStatus
 from archium.domain.project_knowledge import ProjectKnowledgeItem
-from archium.infrastructure.database.repositories import ProjectKnowledgeRepository
+from archium.infrastructure.database.knowledge_repositories import ProjectKnowledgeRepository
 from archium.infrastructure.embeddings.base import EmbeddingProvider
 from archium.infrastructure.embeddings.factory import create_embedding_provider
 from archium.infrastructure.vector.chroma_store import ChromaVectorStore, VectorSearchHit

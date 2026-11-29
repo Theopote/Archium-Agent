@@ -30,7 +30,7 @@ from archium.domain.knowledge_reference import (
 )
 from archium.domain.project_knowledge import ProjectKnowledgeItem
 from archium.exceptions import WorkflowError
-from archium.infrastructure.database.repositories import (
+from archium.infrastructure.database.knowledge_repositories import (
     FactRepository,
     KnowledgeGraphEdgeRepository,
     ProjectKnowledgeRepository,

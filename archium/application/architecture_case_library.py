@@ -66,7 +66,7 @@ class ArchitectureCaseLibraryService:
         seeds = all_seed_cases()
         project_cases: list[ArchitectureCase] = []
         if session is not None and project_id is not None:
-            from archium.infrastructure.database.repositories import (
+            from archium.infrastructure.database.knowledge_repositories import (
                 ArchitectureCaseRepository,
             )
 
