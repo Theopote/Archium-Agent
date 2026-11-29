@@ -9,6 +9,7 @@ from __future__ import annotations
 from uuid import UUID
 
 from archium.application.architecture_case_library import ArchitectureCaseLibraryService
+from archium.application.best_effort import log_best_effort
 from archium.application.fact_retrieval import match_fact_keys_from_query, rank_facts_for_context
 from archium.application.knowledge_isolation import filter_generation_facts, is_reference_document
 from archium.application.knowledge_vector_index import (
@@ -48,6 +49,9 @@ from archium.infrastructure.database.repositories import (
     ProjectKnowledgeRepository,
 )
 from archium.infrastructure.vector.chroma_store import VectorSearchHit
+from archium.logging import get_logger
+
+logger = get_logger(__name__, operation="knowledge_fusion")
 
 
 class KnowledgeFusionService:
@@ -96,8 +100,8 @@ class KnowledgeFusionService:
                         self._session, settings=self._settings
                     ).retrieve_via_graph(project_id, query, top_k=max(6, top_k // 2))
                 )
-            except Exception:
-                pass
+            except Exception as exc:
+                log_best_effort(logger, "optional retrieval branch", exc)
         if include_multimodal and query and bool(
             getattr(self._settings, "multimodal_retrieval_enabled", True)
         ):
@@ -109,8 +113,8 @@ class KnowledgeFusionService:
                         self._session, settings=self._settings
                     ).retrieve(project_id, query, top_k=max(4, top_k // 3))
                 )
-            except Exception:
-                pass
+            except Exception as exc:
+                log_best_effort(logger, "optional retrieval branch", exc)
         refs.sort(key=lambda item: item.relevance, reverse=True)
         return self._dedupe_refs(refs)[: max(1, top_k)]
 

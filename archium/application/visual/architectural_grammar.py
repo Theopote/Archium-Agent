@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from archium.application.best_effort import log_best_effort
+from archium.logging import get_logger
 from typing import TYPE_CHECKING
 
 from archium.domain.visual.architectural_visual_grammar import (
@@ -22,6 +24,8 @@ if TYPE_CHECKING:
     from archium.domain.visual.visual_intent import VisualIntent
     from archium.domain.visual.visual_language import VisualLanguageSpec
 
+
+logger = get_logger(__name__, operation='architectural_grammar')
 
 def _title_keyword_grammar(title: str) -> ArchitecturalVisualGrammar | None:
     """Soft keyword → grammar for pages that are not exact title shortcuts."""
@@ -319,8 +323,8 @@ def apply_grammar_to_scene(
                     )
                 }
             )
-        except Exception:
-            pass
+        except Exception as exc:
+            log_best_effort(logger, "scene theme token overlay", exc)
     color = compose_color_composition(
         design_system=design,
         page_kind=grammar.typography_page_kind,

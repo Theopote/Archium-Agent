@@ -24,6 +24,7 @@ from uuid import UUID
 if TYPE_CHECKING:
     from PIL import Image as PILImage
 
+from archium.application.best_effort import log_best_effort
 from archium.application.visual.asset_path_resolver import storage_asset_uri
 from archium.domain.visual.image_derivative import (
     FocalPoint,
@@ -292,8 +293,8 @@ def _load_oriented_srgb(opened: PILImage.Image) -> PILImage.Image:
             dst = ImageCms.createProfile("sRGB")
             image = cast(PILImage.Image, ImageCms.profileToProfile(image, src, dst, outputMode="RGB"))
             return image
-    except Exception:  # noqa: BLE001 — ICC optional
-        pass
+    except Exception as exc:  # noqa: BLE001 — ICC optional
+        log_best_effort(logger, "ICC to sRGB conversion", exc)
     if image.mode == "RGBA":
         background = Image.new("RGB", image.size, (255, 255, 255))
         background.paste(image, mask=image.split()[-1])

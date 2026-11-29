@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from archium.application.best_effort import log_best_effort
+from archium.logging import get_logger
 import hashlib
 from datetime import datetime
 from typing import Any
@@ -47,6 +49,8 @@ _HUMAN_INTENT_KINDS = frozenset(
     }
 )
 
+
+logger = get_logger(__name__, operation='project_events')
 
 def _normalize_actor_id(actor_id: str | None) -> str | None:
     text = (actor_id or "").strip()
@@ -169,7 +173,8 @@ class ProjectEventService:
                     if isinstance(raw, ProcessTimelineEvent)
                     else ProcessTimelineEvent.model_validate(raw)
                 )
-            except Exception:
+            except Exception as exc:
+                log_best_effort(logger, "process timeline event validate", exc)
                 continue
             key = (
                 f"process:{workflow_run_id}:{event.at.isoformat()}:"

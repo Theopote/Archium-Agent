@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from uuid import UUID
 
+from archium.application.best_effort import log_best_effort
 from archium.application.review.export_gating import export_blocking_open_issues
 from archium.application.review_service import PresentationReviewService
 from archium.application.unit_of_work import SessionLike, session_of
@@ -12,6 +13,9 @@ from archium.domain.enums import EvidenceAvailability
 from archium.domain.export_verdict import ExportVerdict, ExportVerdictStatus
 from archium.domain.slide_role import SlideRole
 from archium.exceptions import WorkflowError
+from archium.logging import get_logger
+
+logger = get_logger(__name__, operation="evidence_readiness")
 
 
 @dataclass(frozen=True)
@@ -159,8 +163,8 @@ def resolve_delivery_readiness(
             )
 
             sync_starter_deck_after_materials(session, project_id, commit=True)
-        except Exception:
-            pass
+        except Exception as exc:
+            log_best_effort(logger, "starter deck sync after materials", exc)
     pptx_ready = False
     pdf_ready = False
     review_blocker_count = 0
@@ -433,7 +437,8 @@ def _citation_gap_messages(session: SessionLike, presentation_id: UUID) -> list[
         try:
             for slot in missing_evidence_slots(slide):
                 messages.append(f"页「{title}」缺少证据槽：{slot.role}")
-        except Exception:
+        except Exception as exc:
+            log_best_effort(logger, "missing evidence slots for slide", exc)
             continue
         if len(messages) >= 8:
             break

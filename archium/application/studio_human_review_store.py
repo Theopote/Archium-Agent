@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from archium.application.best_effort import log_best_effort
+from archium.logging import get_logger
 import json
 from pathlib import Path
 from uuid import UUID
@@ -11,6 +13,8 @@ from archium.application.unit_of_work import SessionLike, session_of
 from archium.config.settings import Settings, get_settings
 from archium.domain.visual.benchmark import HumanVisualReview
 
+
+logger = get_logger(__name__, operation='studio_human_review')
 
 def _reviews_path(presentation_id: UUID, *, settings: Settings | None = None) -> Path:
     resolved = settings or get_settings()
@@ -36,7 +40,8 @@ def _load_json_reviews(
         if isinstance(item, dict):
             try:
                 reviews[str(slide_id)] = HumanVisualReview.model_validate(item)
-            except Exception:
+            except Exception as exc:
+                log_best_effort(logger, "human visual review snapshot validate", exc)
                 continue
     return reviews
 

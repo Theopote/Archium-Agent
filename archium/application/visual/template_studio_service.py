@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from archium.application.best_effort import log_best_effort
+from archium.logging import get_logger
 import json
 import shutil
 from dataclasses import dataclass
@@ -95,6 +97,8 @@ _TEST_FILL_TEXT: dict[TemplateSlotRole, str] = {
     TemplateSlotRole.METRIC: "12.5 万㎡",
 }
 
+
+logger = get_logger(__name__, operation='template_studio')
 
 @dataclass(frozen=True)
 class TemplateImportResult:
@@ -212,7 +216,8 @@ class TemplateStudioService:
                 ):
                     if isinstance(item, dict) and isinstance(item.get("hex"), str):
                         colors.append(str(item["hex"]))
-            except Exception:
+            except Exception as exc:
+                log_best_effort(logger, "screenshot dominant color extract", exc)
                 continue
         colors = list(dict.fromkeys(colors))[:16]
 

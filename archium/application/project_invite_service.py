@@ -6,6 +6,7 @@ import secrets
 from datetime import timedelta
 from uuid import UUID
 
+from archium.application.best_effort import log_best_effort
 from archium.application.project_access_service import ProjectAccessService
 from archium.application.unit_of_work import SessionLike, session_of
 from archium.domain._base import utc_now
@@ -18,10 +19,13 @@ from archium.domain.access import (
 )
 from archium.exceptions import ValidationError
 from archium.infrastructure.database.repositories import ProjectInviteRepository
+from archium.logging import get_logger
 
 _INVITABLE_ROLES = frozenset(
     {ProjectRole.ARCHITECT, ProjectRole.REVIEWER, ProjectRole.CLIENT}
 )
+
+logger = get_logger(__name__, operation="project_invite")
 
 
 def _new_code() -> str:
@@ -157,8 +161,8 @@ class ProjectInviteService:
                 dedupe_key=f"member_joined:{invite.project_id}:{member.actor_id}:{invite.id}",
                 source="invite_redeem",
             )
-        except Exception:
-            pass
+        except Exception as exc:
+            log_best_effort(logger, "invite redeem event emit", exc)
         return invite, member
 
     def get_by_code(self, code: str) -> ProjectInvite | None:

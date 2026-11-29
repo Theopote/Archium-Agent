@@ -5,6 +5,7 @@ from __future__ import annotations
 from uuid import UUID
 
 from archium.agents.brief_builder import BriefBuilder
+from archium.application.best_effort import log_best_effort
 from archium.application._helpers import (
     build_retrieval_query_from_request,
     resolve_design_context_text,
@@ -28,6 +29,9 @@ from archium.domain.presentation import PresentationBrief
 from archium.domain.presentation_manuscript import PresentationManuscript
 from archium.infrastructure.database.repositories import PresentationRepository
 from archium.infrastructure.llm.base import LLMProvider
+from archium.logging import get_logger
+
+logger = get_logger(__name__, operation="brief")
 
 
 class BriefService:
@@ -113,8 +117,8 @@ class BriefService:
                 project_context = (
                     f"{project_context}\n\n" + "\n\n".join(cognition_bits)
                 ).strip()
-        except Exception:  # noqa: BLE001 — cognition note must not abort brief
-            pass
+        except Exception as exc:  # noqa: BLE001 — cognition note must not abort brief
+            log_best_effort(logger, "cognition note for brief", exc)
         brief = self._builder.propose(
             project_id=project_id,
             presentation_id=presentation_id,

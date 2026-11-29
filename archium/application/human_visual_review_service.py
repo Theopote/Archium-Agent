@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from archium.application.best_effort import log_best_effort
+from archium.logging import get_logger
 from uuid import UUID
 
 from archium.application.revision_service import RevisionService
@@ -12,6 +14,8 @@ from archium.domain.visual.benchmark import HumanVisualReview
 from archium.exceptions import WorkflowError
 from archium.infrastructure.database.repositories import PresentationRepository
 
+
+logger = get_logger(__name__, operation='human_visual_review')
 
 class HumanVisualReviewService:
     """Store one review record per slide save in the unified revision table."""
@@ -80,6 +84,7 @@ class HumanVisualReviewService:
         for revision in latest_by_slide.values():
             try:
                 reviews.append(HumanVisualReview.model_validate(revision.snapshot))
-            except Exception:
+            except Exception as exc:
+                log_best_effort(logger, "human visual review snapshot validate", exc)
                 continue
         return reviews

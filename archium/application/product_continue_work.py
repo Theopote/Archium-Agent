@@ -6,6 +6,8 @@ stages over the presentation five-stage heuristic.
 
 from __future__ import annotations
 
+from archium.application.best_effort import log_best_effort
+from archium.logging import get_logger
 from uuid import UUID
 
 from archium.application.unit_of_work import SessionLike, session_of
@@ -29,6 +31,8 @@ _DESIGN_ORCH_STAGES = frozenset(
     }
 )
 
+
+logger = get_logger(__name__, operation='product_continue')
 
 def page_for_unresolved_design(
     session: SessionLike,
@@ -67,7 +71,8 @@ def page_for_active_design_orchestration(
             continue
         try:
             plan = OrchestrationPlan.model_validate(raw)
-        except Exception:
+        except Exception as exc:
+            log_best_effort(logger, "orchestration plan validate", exc)
             continue
         stage = plan.active_stage()
         if stage is None or stage.stage not in _DESIGN_ORCH_STAGES:
@@ -180,8 +185,8 @@ def resolve_continue_work_page_key(
             direction = ConceptDirectionRepository(session).get(direction_id)
             if direction is not None and direction.mission_id is not None:
                 return "project-mission"
-        except Exception:
-            pass
+        except Exception as exc:
+            log_best_effort(logger, "pending design revise lookup", exc)
         return "concept-exploration"
 
     draft_page = page_for_starter_draft(

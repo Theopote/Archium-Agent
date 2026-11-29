@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from typing import Any
 from uuid import UUID
 
+from archium.application.best_effort import log_best_effort
 from archium.application.concept_direction_mapping import concept_direction_from_draft
 from archium.application.design_intent_from_direction import design_intent_from_direction
 from archium.application.design_knowledge_context import (
@@ -37,9 +38,12 @@ from archium.prompts.concept_direction import (
 from archium.prompts.concept_direction import (
     PROMPT_VERSION as CONCEPT_PROMPT_VERSION,
 )
+from archium.logging import get_logger
 
 MAX_DIRECTIONS = 3
 MIN_DIRECTIONS = 2
+
+logger = get_logger(__name__, operation="concept_direction")
 
 @dataclass
 class ConceptDirectionGenerationResult:
@@ -306,8 +310,8 @@ class ConceptDirectionService:
                         )
                 project.touch()
                 ProjectRepository(self._session).update(project)
-        except Exception:
-            pass
+        except Exception as exc:
+            log_best_effort(logger, "intent evolution side-effect", exc)
 
         self._session.commit()
         from archium.application.context import best_effort_reassess_knowledge
@@ -495,8 +499,8 @@ class ConceptDirectionService:
                 )
                 project.touch()
                 ProjectRepository(self._session).update(project)
-            except Exception:
-                pass
+            except Exception as exc:
+                log_best_effort(logger, "intent evolution side-effect", exc)
 
         if loop.revised and loop.revise is not None:
             try:
@@ -566,8 +570,8 @@ class ConceptDirectionService:
                     )
                     project.touch()
                     ProjectRepository(self._session).update(project)
-            except Exception:
-                pass
+            except Exception as exc:
+                log_best_effort(logger, "intent evolution side-effect", exc)
 
         return direction, deduped, loop.gate, loop.revised, None
 
@@ -588,8 +592,8 @@ class ConceptDirectionService:
                     statement = (getattr(item, "statement", None) or "").strip()
                     if statement:
                         research_summaries.append(statement[:300])
-        except Exception:  # noqa: BLE001
-            pass
+        except Exception as exc:  # noqa: BLE001
+            log_best_effort(logger, "research summaries for critique", exc)
         return research_summaries
 
     def _run_design_critique(self, direction: ConceptDirection, *, design_intent: Any=None) -> Any:

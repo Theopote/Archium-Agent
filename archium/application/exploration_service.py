@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from typing import Any
 from uuid import UUID
 
+from archium.application.best_effort import log_best_effort
 from archium.application.context_evidence import build_verified_constraints_block
 from archium.application.design_intent_from_direction import design_intent_from_direction
 from archium.application.design_knowledge_context import (
@@ -56,9 +57,12 @@ from archium.prompts.idea_seed import (
 from archium.prompts.idea_seed import (
     PROMPT_VERSION as IDEA_SEED_PROMPT_VERSION,
 )
+from archium.logging import get_logger
 
 MAX_DIRECTIONS = 3
 MIN_DIRECTIONS = 2
+
+logger = get_logger(__name__, operation="exploration")
 
 @dataclass
 class ExplorationStartResult:
@@ -713,8 +717,8 @@ class ExplorationService:
                     statement = (getattr(item, "statement", None) or "").strip()
                     if statement:
                         research_summaries.append(statement[:300])
-        except Exception:  # noqa: BLE001
-            pass
+        except Exception as exc:  # noqa: BLE001
+            log_best_effort(logger, "research summaries for critique", exc)
         return research_summaries
 
     def _maybe_revise_from_critique(

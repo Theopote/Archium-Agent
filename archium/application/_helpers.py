@@ -6,6 +6,7 @@ import contextlib
 import json
 from uuid import UUID
 
+from archium.application.best_effort import log_best_effort
 from archium.application.chunk_models import ProjectContextBundle
 from archium.application.citation_resolution import citation_from_draft, enrich_slide_citations
 from archium.application.knowledge_isolation import (
@@ -15,6 +16,7 @@ from archium.application.knowledge_isolation import (
 from archium.application.presentation_models import PresentationRequest
 from archium.application.unit_of_work import SessionLike, session_of
 from archium.config.settings import Settings
+from archium.logging import get_logger
 from archium.domain.document import DocumentChunk
 from archium.domain.enums import VerificationStatus
 from archium.domain.fact import ProjectFact
@@ -34,6 +36,8 @@ from archium.infrastructure.llm.presentation_schemas import (
     StorylineDraft,
     VisualRequirementDraft,
 )
+
+logger = get_logger(__name__, operation="presentation_helpers")
 
 
 def build_retrieval_query_from_request(request: PresentationRequest) -> str:
@@ -193,9 +197,9 @@ def build_retrieval_context_bundle(
                         key = str(ref.extra.get("fact_key") or "")
                         if key:
                             highlighted_keys.add(key)
-        except Exception:
+        except Exception as exc:
             # Fusion must not break context assembly
-            pass
+            log_best_effort(logger, "knowledge fusion in context assembly", exc)
 
     if query_keys and ranked_facts:
         matched = [fact for fact in ranked_facts if fact.key in query_keys]

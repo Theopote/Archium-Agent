@@ -6,6 +6,8 @@ must show one of the five product stages (materials → … → deliver).
 
 from __future__ import annotations
 
+from archium.application.best_effort import log_best_effort
+from archium.logging import get_logger
 from dataclasses import dataclass
 from uuid import UUID
 
@@ -40,6 +42,8 @@ _DONE = frozenset(
     }
 )
 
+
+logger = get_logger(__name__, operation='product_stage_truth')
 
 @dataclass(frozen=True)
 class ProductStageTruth:
@@ -85,7 +89,8 @@ def active_orchestration_product_stage(
             continue
         try:
             plan = OrchestrationPlan.model_validate(raw)
-        except Exception:
+        except Exception as exc:
+            log_best_effort(logger, "orchestration plan validate", exc)
             continue
         stage = plan.active_stage()
         if stage is None or stage.status in _DONE:
