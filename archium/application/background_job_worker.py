@@ -68,26 +68,27 @@ class BackgroundJobWorker:
         raise NotImplementedError(f"unsupported background job kind: {job.kind.value}")
 
     def _resolve_document_path(self, job: BackgroundJob, raw_path: str) -> Path:
-        """Resolve ``payload.path`` only under the project storage sandbox."""
+        """Resolve ``payload.path`` only under this job's project storage sandbox."""
         storage_root = self._settings.project_storage_path
         project_root = storage_root / str(job.project_id)
         candidate = Path(raw_path)
         if candidate.is_absolute():
             try:
                 resolved = candidate.resolve()
+                project_base = project_root.resolve()
             except (OSError, RuntimeError) as exc:
                 raise ValueError(f"invalid document path: {raw_path}") from exc
             try:
-                if not resolved.is_relative_to(storage_root.resolve()):
+                if not resolved.is_relative_to(project_base):
                     raise ValueError(
-                        f"document path outside project storage root: {raw_path}"
+                        f"document path outside project storage: {raw_path}"
                     )
             except AttributeError:
                 try:
-                    resolved.relative_to(storage_root.resolve())
+                    resolved.relative_to(project_base)
                 except ValueError as exc:
                     raise ValueError(
-                        f"document path outside project storage root: {raw_path}"
+                        f"document path outside project storage: {raw_path}"
                     ) from exc
             return resolved
 

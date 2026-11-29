@@ -29,17 +29,21 @@ def render_project_members_panel(
     from archium.application.project_access_service import ProjectAccessService
     from archium.application.project_invite_service import ProjectInviteService
     from archium.exceptions import AccessDeniedError, ValidationError
+    from archium.ui.session_actor import get_current_actor_id
 
+    actor = get_current_actor_id()
     with unit_of_work() as uow:
         access = ProjectAccessService(uow)
         access.ensure_default_owner(project_id)
         members = access.list_members(project_id)
-        invites = ProjectInviteService(uow).list_for_project(project_id, limit=8)
+        try:
+            invites = ProjectInviteService(uow).list_for_project(
+                project_id, actor_id=actor, limit=8
+            )
+        except AccessDeniedError:
+            invites = []
 
     with st.expander("项目成员与角色", expanded=expanded):
-        from archium.ui.session_actor import get_current_actor_id
-
-        actor = get_current_actor_id()
         if actor == LOCAL_ACTOR_ID:
             st.caption("当前为本地单用户模式，默认拥有负责人权限。")
         else:
@@ -117,7 +121,7 @@ def render_project_members_panel(
                     invite = ProjectInviteService(uow).create_invite(
                         project_id,
                         invite_role,
-                        actor_id=LOCAL_ACTOR_ID,
+                        actor_id=actor,
                         label=(invite_label or "").strip(),
                     )
                 st.success(f"邀请码：{invite.code}")

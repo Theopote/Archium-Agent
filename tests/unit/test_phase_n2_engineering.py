@@ -210,7 +210,10 @@ def test_project_invite_create_and_redeem(db_session: Session) -> None:
         ttl_hours=24,
     )
     assert invite.is_redeemable()
-    assert len(invite.code) >= 6
+    assert len(invite.code) >= 12
+
+    listed = invites.list_for_project(project.id, actor_id=LOCAL_ACTOR_ID)
+    assert any(row.id == invite.id for row in listed)
 
     _, member = invites.redeem(invite.code, actor_id="guest-1", display_name="访客")
     assert member.role == ProjectRole.REVIEWER
@@ -234,6 +237,11 @@ def test_project_invite_create_and_redeem(db_session: Session) -> None:
 
     with pytest.raises(ValidationError):
         invites.create_invite(project.id, ProjectRole.OWNER, actor_id=LOCAL_ACTOR_ID)
+
+    from archium.exceptions import AccessDeniedError
+
+    with pytest.raises(AccessDeniedError):
+        invites.list_for_project(project.id, actor_id="guest-1")
 
 
 def test_ifc_text_semantics_counts(tmp_path: Path) -> None:

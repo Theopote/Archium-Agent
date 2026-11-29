@@ -75,7 +75,8 @@ services:
     restart: unless-stopped
     depends_on:
       archium:
-        condition: service_started
+        # Wait until Streamlit health is green (bootstrap/migrations have run).
+        condition: service_healthy
 
 # 可选：多容器生产部署配置
 # 取消注释以下服务以使用 PostgreSQL 和渲染微服务

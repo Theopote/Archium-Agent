@@ -46,3 +46,49 @@ def test_worker_honors_cancel_after_dispatch(db_session: Session, monkeypatch) -
     out = worker.process_once()
     assert out is not None
     assert out.status == BackgroundJobStatus.CANCELLED
+
+
+def test_resolve_document_path_rejects_cross_project_absolute(
+    db_session: Session, tmp_path
+) -> None:
+    from archium.config.settings import Settings
+
+    storage = tmp_path / "projects"
+    project_a = ProjectRepository(db_session).create(Project(name="A", description=""))
+    project_b = ProjectRepository(db_session).create(Project(name="B", description=""))
+    other_file = storage / str(project_b.id) / "secret.pdf"
+    other_file.parent.mkdir(parents=True)
+    other_file.write_bytes(b"%PDF")
+
+    settings = Settings(_env_file=None, project_storage_path=storage)
+    worker = BackgroundJobWorker(db_session, settings=settings)
+    job = api_from_session(db_session).jobs.create(
+        project_a.id,
+        BackgroundJobKind.DOCUMENT_ANALYZE,
+        label="path-check",
+        payload={"path": str(other_file.resolve())},
+    )
+    with pytest.raises(ValueError, match="outside project storage"):
+        worker._resolve_document_path(job, str(other_file.resolve()))
+
+
+def test_resolve_document_path_allows_same_project_absolute(
+    db_session: Session, tmp_path
+) -> None:
+    from archium.config.settings import Settings
+
+    storage = tmp_path / "projects"
+    project = ProjectRepository(db_session).create(Project(name="A", description=""))
+    doc = storage / str(project.id) / "ok.pdf"
+    doc.parent.mkdir(parents=True)
+    doc.write_bytes(b"%PDF")
+
+    settings = Settings(_env_file=None, project_storage_path=storage)
+    worker = BackgroundJobWorker(db_session, settings=settings)
+    job = api_from_session(db_session).jobs.create(
+        project.id,
+        BackgroundJobKind.DOCUMENT_ANALYZE,
+        label="path-ok",
+        payload={"path": str(doc.resolve())},
+    )
+    assert worker._resolve_document_path(job, str(doc.resolve())) == doc.resolve()

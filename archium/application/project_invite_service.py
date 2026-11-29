@@ -29,8 +29,9 @@ logger = get_logger(__name__, operation="project_invite")
 
 
 def _new_code() -> str:
-    # Short, human-shareable; collision retried in create.
-    return secrets.token_urlsafe(6).replace("-", "").replace("_", "")[:10].upper()
+    # Human-shareable but long enough for multi-user guess resistance; collision
+    # retried in create. token_urlsafe(12) ≈ 16 chars before punctuation strip.
+    return secrets.token_urlsafe(12).replace("-", "").replace("_", "")[:20].upper()
 
 
 class ProjectInviteService:
@@ -73,7 +74,15 @@ class ProjectInviteService:
                 return self._repo.create(invite)
         raise ValidationError("无法生成唯一邀请码，请重试")
 
-    def list_for_project(self, project_id: UUID, *, limit: int = 20) -> list[ProjectInvite]:
+    def list_for_project(
+        self,
+        project_id: UUID,
+        *,
+        actor_id: str = LOCAL_ACTOR_ID,
+        limit: int = 20,
+    ) -> list[ProjectInvite]:
+        # Invite codes are secrets — same gate as create/revoke.
+        self._access.require(project_id, actor_id, ProjectPermission.MANAGE_MEMBERS)
         return self._repo.list_for_project(project_id, limit=limit)
 
     def revoke(

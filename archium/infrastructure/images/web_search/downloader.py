@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import cast
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 _DEFAULT_MAX_BYTES = 10_000_000
 _ALLOWED_DOWNLOAD_HOST_SUFFIXES = (
@@ -45,6 +45,23 @@ def is_safe_https_url(url: str) -> bool:
     )
 
 
+class SafeHTTPSRedirectHandler(HTTPRedirectHandler):
+    """Refuse redirects to hosts that fail :func:`is_safe_https_url` before follow."""
+
+    def redirect_request(
+        self,
+        req: Request,
+        fp: object,
+        code: int,
+        msg: str,
+        headers: object,
+        newurl: str,
+    ) -> Request | None:
+        if not is_safe_https_url(newurl):
+            raise ValueError(f"Refusing redirect to untrusted URL: {newurl}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def download_image(
     url: str,
     dest: Path,
@@ -76,10 +93,11 @@ def download_image(
 
 
 def _fetch_bytes(url: str, timeout: float, *, max_bytes: int) -> bytes:
-    """Stream the response with a hard byte cap; re-check redirect targets."""
+    """Stream the response with a hard byte cap; block unsafe redirects early."""
     request = Request(url, headers={"User-Agent": "Archium-Agent/1.0"})
+    opener = build_opener(SafeHTTPSRedirectHandler())
     try:
-        with urlopen(request, timeout=timeout) as response:  # noqa: S310
+        with opener.open(request, timeout=timeout) as response:  # noqa: S310
             final_url = cast(str, getattr(response, "geturl", lambda: url)())
             if final_url != url and not is_safe_https_url(final_url):
                 raise ValueError(

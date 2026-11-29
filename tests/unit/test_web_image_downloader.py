@@ -4,10 +4,12 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
+from urllib.request import Request
 
 import pytest
 from archium.infrastructure.images.web_search import downloader as download_module
 from archium.infrastructure.images.web_search.downloader import (
+    SafeHTTPSRedirectHandler,
     _read_limited,
     download_image,
     is_safe_https_url,
@@ -58,6 +60,20 @@ def test_read_limited_rejects_oversized_stream() -> None:
         _read_limited(_FakeResponse([b"abc", b"def"]), max_bytes=4)
 
 
+def test_safe_redirect_handler_blocks_before_follow() -> None:
+    handler = SafeHTTPSRedirectHandler()
+    req = Request("https://images.pexels.com/photos/123.jpeg")
+    with pytest.raises(ValueError, match="redirect"):
+        handler.redirect_request(
+            req,
+            fp=None,
+            code=302,
+            msg="Found",
+            headers={},
+            newurl="https://169.254.169.254/latest/meta-data/",
+        )
+
+
 def test_fetch_bytes_rejects_redirect_to_untrusted_host(monkeypatch: Any) -> None:
     class _FakeResponse:
         headers = {"Content-Type": "image/jpeg"}
@@ -74,7 +90,11 @@ def test_fetch_bytes_rejects_redirect_to_untrusted_host(monkeypatch: Any) -> Non
         def __exit__(self, *args: object) -> None:
             return None
 
-    monkeypatch.setattr(download_module, "urlopen", lambda *a, **k: _FakeResponse())
+    class _FakeOpener:
+        def open(self, *args: object, **kwargs: object) -> _FakeResponse:
+            return _FakeResponse()
+
+    monkeypatch.setattr(download_module, "build_opener", lambda *a, **k: _FakeOpener())
     with pytest.raises(ValueError, match="redirect"):
         download_module._fetch_bytes(
             "https://images.pexels.com/photos/123.jpeg",

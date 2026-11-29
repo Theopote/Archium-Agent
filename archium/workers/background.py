@@ -90,6 +90,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    # Ensure schema is migrated even if the UI container has not finished boot
+    # (Compose healthy dependency is best-effort; Streamlit health can precede
+    # the first script-run init_database).
+    from archium.bootstrap import bootstrap_runtime
+
+    bootstrap_runtime()
     count = run_worker_loop(
         once=bool(args.once),
         poll_seconds=float(args.poll),
