@@ -25,6 +25,8 @@ from archium.application.visual.scene_proposal_qa import (
 from archium.application.visual.studio_command_executor import (
     StudioCommandExecutor,
     StudioExecutionContext,
+)
+from archium.application.visual.studio_commands.asset_commands import (
     _upsert_asset_manifest,
 )
 from archium.application.visual.studio_scene_service import StudioSceneService
