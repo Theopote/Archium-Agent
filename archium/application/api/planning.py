@@ -33,6 +33,10 @@ class PlanningApi:
     def list_runs(self, project_id: UUID) -> list[WorkflowRun]:
         return self._runs.list_by_project(project_id)
 
+    def list_runs_by_presentation(self, presentation_id: UUID) -> list[WorkflowRun]:
+        """List workflow runs for a presentation (UI must not touch repositories)."""
+        return self._runs.list_by_presentation(presentation_id)
+
     def get_session(self, planning_session_id: UUID) -> PlanningSession | None:
         return self._sessions.get_by_id(planning_session_id)
 

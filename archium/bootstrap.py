@@ -45,6 +45,23 @@ def bootstrap_runtime(*, settings: Settings | None = None) -> Settings:
     return resolved
 
 
+def enable_ui_request_scope() -> None:
+    """Mark this context as a UI request that should share scoped DB sessions.
+
+    UI code should call this instead of importing infrastructure.database.session.
+    """
+    from archium.infrastructure.database.session import enable_request_scoped_sessions
+
+    enable_request_scoped_sessions(True)
+
+
+def close_ui_request_scope() -> None:
+    """Close the thread-local scoped DB session for the current UI rerun."""
+    from archium.infrastructure.database.session import close_scoped_session
+
+    close_scoped_session()
+
+
 def create_application() -> None:
     """Build and run the Streamlit product UI.
 
@@ -53,10 +70,6 @@ def create_application() -> None:
     """
     import streamlit as st
 
-    from archium.infrastructure.database.session import (
-        close_scoped_session,
-        enable_request_scoped_sessions,
-    )
     from archium.ui.app_navigation import build_app_pages
     from archium.ui.bootstrap import inject_styles, render_branding
     from archium.ui.branding import render_version_footer
@@ -68,10 +81,10 @@ def create_application() -> None:
         initial_sidebar_state="expanded",
     )
 
-    # Request-scoped DB sessions without infra importing Streamlit.
-    enable_request_scoped_sessions(True)
+    # Request-scoped DB sessions without UI importing infrastructure.session.
+    enable_ui_request_scope()
     # Drop any leftover scoped session from a previous script rerun, then boot once.
-    close_scoped_session()
+    close_ui_request_scope()
     if not st.session_state.get("_archium_initialized"):
         bootstrap_runtime()
         from archium.infrastructure.llm.factory import set_effective_settings_provider
@@ -92,4 +105,4 @@ def create_application() -> None:
         navigation = st.navigation(pages)
         navigation.run()
     finally:
-        close_scoped_session()
+        close_ui_request_scope()

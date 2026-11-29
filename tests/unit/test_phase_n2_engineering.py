@@ -216,6 +216,18 @@ def test_project_invite_create_and_redeem(db_session: Session) -> None:
     assert member.role == ProjectRole.REVIEWER
     assert member.actor_id == "guest-1"
 
+    # Impersonating local-user is refused by allocating a fresh guest id.
+    invite2 = invites.create_invite(
+        project.id,
+        ProjectRole.CLIENT,
+        actor_id=LOCAL_ACTOR_ID,
+        max_uses=1,
+        ttl_hours=24,
+    )
+    _, guest = invites.redeem(invite2.code, actor_id=LOCAL_ACTOR_ID, display_name="伪造")
+    assert guest.actor_id != LOCAL_ACTOR_ID
+    assert guest.actor_id.startswith("guest-")
+
     refreshed = invites.get_by_code(invite.code)
     assert refreshed is not None
     assert refreshed.use_count == 1

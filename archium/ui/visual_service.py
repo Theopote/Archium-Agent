@@ -38,7 +38,6 @@ from archium.domain.visual.render_scene import RenderScene
 from archium.domain.visual.validation import LayoutValidationReport
 from archium.domain.visual.visual_intent import VisualIntent
 from archium.exceptions import WorkflowError
-from archium.infrastructure.database.repositories import WorkflowRunRepository
 from archium.infrastructure.layout.layout_family_registry import get_layout_family_registry
 from archium.infrastructure.llm.factory import create_llm_provider
 from archium.ui.workflow_resources import get_workflow_checkpointer_manager
@@ -256,7 +255,7 @@ def load_persisted_visual_qa_artifacts(
     restart so deliver/studio checklists still see completed QA.
     """
     session = session_of(session)
-    runs = WorkflowRunRepository(session).list_by_presentation(presentation_id)
+    runs = api_bound(session).planning.list_runs_by_presentation(presentation_id)
     for run in runs:
         state = dict(run.state or {})
         if not _is_visual_workflow_state(state):

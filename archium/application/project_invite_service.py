@@ -88,11 +88,34 @@ class ProjectInviteService:
         invite.touch()
         return self._repo.update(invite)
 
+    def allocate_guest_actor_id(self) -> str:
+        """Allocate a non-forgeable guest actor id for invite redeem."""
+        return f"guest-{secrets.token_hex(4)}"
+
+    def resolve_redeem_actor_id(
+        self,
+        project_id: UUID,
+        preferred: str | None = None,
+    ) -> str:
+        """Resolve redeem actor id without allowing ``local-user`` impersonation.
+
+        - Empty / local-user → fresh ``guest-…`` id
+        - Existing member of this project → resume that id
+        - Otherwise → use preferred (new seat) unless it is local-user
+        """
+        cleaned = (preferred or "").strip()[:200]
+        if not cleaned or cleaned == LOCAL_ACTOR_ID:
+            return self.allocate_guest_actor_id()
+        existing = self._access.get_member(project_id, cleaned)
+        if existing is not None:
+            return existing.actor_id
+        return cleaned
+
     def redeem(
         self,
         code: str,
         *,
-        actor_id: str,
+        actor_id: str | None = None,
         display_name: str = "",
     ) -> tuple[ProjectInvite, ProjectMember]:
         cleaned = (code or "").strip().upper()
@@ -103,11 +126,12 @@ class ProjectInviteService:
             raise ValidationError("邀请码无效")
         if not invite.is_redeemable():
             raise ValidationError("邀请码已失效、用尽或已撤销")
+        resolved_actor = self.resolve_redeem_actor_id(invite.project_id, actor_id)
         member = self._access.add_member(
             invite.project_id,
-            actor_id.strip(),
+            resolved_actor,
             invite.role,
-            display_name=(display_name or "").strip() or actor_id.strip(),
+            display_name=(display_name or "").strip() or resolved_actor,
         )
         invite.use_count += 1
         invite.touch()

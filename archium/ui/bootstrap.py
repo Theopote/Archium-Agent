@@ -666,14 +666,14 @@ def init_app() -> None:
     Prefer :func:`archium.bootstrap.create_application` for the full product
     shell. This helper remains for pages/tests that only need runtime init.
     """
-    from archium.bootstrap import bootstrap_runtime
-    from archium.infrastructure.database.session import (
-        close_scoped_session,
-        enable_request_scoped_sessions,
+    from archium.bootstrap import (
+        bootstrap_runtime,
+        close_ui_request_scope,
+        enable_ui_request_scope,
     )
 
-    enable_request_scoped_sessions(True)
-    close_scoped_session()
+    enable_ui_request_scope()
+    close_ui_request_scope()
     if st.session_state.get("_archium_initialized"):
         return
     bootstrap_runtime()

@@ -136,22 +136,20 @@ def render_project_members_panel(
                 value=pending_code,
                 placeholder="粘贴邀请码或通过 ?invite= 打开首页",
             )
-            redeem_actor = st.text_input("加入为成员 ID", value="guest-user")
-            redeem_name = st.text_input("显示名", placeholder="可选")
+            redeem_name = st.text_input("显示名", placeholder="可选（系统自动分配成员 ID）")
             redeem = st.form_submit_button("兑换并加入", use_container_width=True)
         if redeem:
             try:
                 from archium.ui.invite_deep_link import clear_pending_invite_code
-                from archium.ui.session_actor import set_current_actor_id
+                from archium.ui.session_actor import establish_actor_from_invite
 
-                joined_actor = (redeem_actor or "").strip() or "guest-user"
                 with unit_of_work() as uow:
+                    # actor_id omitted → server allocates guest-* (no local-user forge)
                     invite, member = ProjectInviteService(uow).redeem(
                         redeem_code,
-                        actor_id=joined_actor,
                         display_name=(redeem_name or "").strip(),
                     )
-                set_current_actor_id(member.actor_id)
+                establish_actor_from_invite(member.actor_id)
                 clear_pending_invite_code()
                 if invite.project_id != project_id:
                     st.warning(
