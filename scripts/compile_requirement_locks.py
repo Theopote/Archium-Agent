@@ -60,7 +60,11 @@ def _run_uv(args: list[str]) -> None:
 # Resolve as Linux so Windows/macOS hosts produce the same locks as ubuntu CI.
 # Without this, markers like ``sys_platform == "win32"`` (e.g. pywin32-ctypes)
 # and Linux-only deps (e.g. uvloop) diverge across developers' machines.
-_LOCK_PYTHON_PLATFORM = "x86_64-unknown-linux-gnu"
+#
+# Use manylinux_2_28 (not x86_64-unknown-linux-gnu → manylinux_2_17): recent
+# onnxruntime / chromadb wheels only publish manylinux_2_28+ tags, which still
+# matches current GitHub Actions ubuntu runners.
+_LOCK_PYTHON_PLATFORM = "x86_64-manylinux_2_28"
 
 
 def _stable_header(relative_out: str, *, extra_full: bool, python_version: str) -> str:
