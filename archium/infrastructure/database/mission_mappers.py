@@ -45,7 +45,7 @@ from archium.domain.project_mission import (
     Stakeholder,
 )
 from archium.domain.workstream import Workstream
-from archium.infrastructure.database.models import (
+from archium.infrastructure.database.mission_models import (
     ClarifyingQuestionORM,
     DeliverablePlanORM,
     DesignQuestionORM,

@@ -20,7 +20,7 @@ from archium.domain.project_mission import ProjectMission
 from archium.domain.workstream import Workstream
 from archium.exceptions import RepositoryError
 from archium.infrastructure.database import mission_mappers
-from archium.infrastructure.database.models import (
+from archium.infrastructure.database.mission_models import (
     ClarifyingQuestionORM,
     DeliverablePlanORM,
     DesignQuestionORM,

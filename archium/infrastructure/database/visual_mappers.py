@@ -31,7 +31,7 @@ from archium.domain.visual.theme_change_proposal import (
     ThemeProposalDecision,
 )
 from archium.domain.visual.visual_intent import VisualIntent
-from archium.infrastructure.database.models import (
+from archium.infrastructure.database.visual_models import (
     ArchitecturalTemplateORM,
     ArtDirectionORM,
     DesignSystemORM,

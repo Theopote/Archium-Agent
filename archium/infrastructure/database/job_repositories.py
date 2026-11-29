@@ -12,7 +12,7 @@ from archium.domain.artifact_job import ArtifactJob
 from archium.domain.background_job import BackgroundJob, BackgroundJobStatus
 from archium.exceptions import RepositoryError
 from archium.infrastructure.database import job_mappers as mappers
-from archium.infrastructure.database.models import ArtifactJobORM, BackgroundJobORM
+from archium.infrastructure.database.job_models import ArtifactJobORM, BackgroundJobORM
 
 
 def _handle_error(action: str, exc: Exception) -> None:

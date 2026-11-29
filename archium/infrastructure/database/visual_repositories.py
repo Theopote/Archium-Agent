@@ -22,7 +22,7 @@ from archium.domain.visual.theme_change_proposal import ThemeChangeProposal
 from archium.domain.visual.visual_intent import VisualIntent
 from archium.exceptions import RepositoryError
 from archium.infrastructure.database import visual_mappers
-from archium.infrastructure.database.models import (
+from archium.infrastructure.database.visual_models import (
     ArchitecturalTemplateORM,
     ArtDirectionORM,
     DesignSystemORM,

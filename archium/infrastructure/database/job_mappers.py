@@ -5,7 +5,7 @@ from __future__ import annotations
 from archium.domain.artifact_job import ArtifactJob
 from archium.domain.background_job import BackgroundJob
 from archium.domain.enums import ArtifactJobStatus, DeliverableType
-from archium.infrastructure.database.models import ArtifactJobORM, BackgroundJobORM
+from archium.infrastructure.database.job_models import ArtifactJobORM, BackgroundJobORM
 
 
 def artifact_job_to_domain(orm: ArtifactJobORM) -> ArtifactJob:
@@ -106,8 +106,6 @@ def background_job_to_orm(
     domain: BackgroundJob,
     orm: BackgroundJobORM | None = None,
 ) -> BackgroundJobORM:
-    from archium.infrastructure.database.models import BackgroundJobORM
-
     target = orm or BackgroundJobORM(id=domain.id)
     target.project_id = domain.project_id
     target.kind = domain.kind.value

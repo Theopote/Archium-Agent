@@ -10,22 +10,28 @@ _DB = Path(__file__).resolve().parents[2] / "archium" / "infrastructure" / "data
 _MAX_LINES = {
     "repositories.py": 1500,
     "mappers.py": 1300,
-    "models.py": 1450,
+    "models.py": 700,
 }
 
 # Extracted aggregates must stay present (prevent accidental merge-back).
 _REQUIRED_SPLIT_MODULES = (
+    "access_models.py",
     "access_repositories.py",
     "access_mappers.py",
+    "document_models.py",
+    "job_models.py",
     "job_repositories.py",
     "job_mappers.py",
+    "knowledge_models.py",
     "knowledge_repositories.py",
     "knowledge_mappers.py",
+    "mission_models.py",
     "mission_repositories.py",
     "mission_mappers.py",
+    "presentation_models.py",
     "presentation_repositories.py",
     "presentation_mappers.py",
-    "presentation_models.py",
+    "visual_models.py",
     "visual_repositories.py",
     "visual_mappers.py",
 )
@@ -78,28 +84,43 @@ def test_split_repos_exported_from_compat_path() -> None:
     assert PresentationRepository is PresentationRepo
 
 
-def test_split_presentation_models_exported_from_compat_path() -> None:
-    from archium.infrastructure.database.models import (
-        ChapterORM,
-        OutlinePlanORM,
-        PresentationBriefORM,
-        PresentationORM,
-        SlideORM,
-        StorylineORM,
+def test_split_orm_models_exported_from_compat_path() -> None:
+    from sqlalchemy.orm import configure_mappers
+
+    from archium.infrastructure.database import (
+        access_models,
+        document_models,
+        job_models,
+        knowledge_models,
+        mission_models,
+        presentation_models,
+        visual_models,
     )
-    from archium.infrastructure.database.presentation_models import (
-        ChapterORM as PresChapter,
-        OutlinePlanORM as PresOutline,
-        PresentationBriefORM as PresBrief,
-        PresentationORM as PresPresentation,
-        SlideORM as PresSlide,
-        StorylineORM as PresStoryline,
+    from archium.infrastructure.database.models import (
+        ArtifactJobORM,
+        BackgroundJobORM,
+        DesignSystemORM,
+        DocumentChunkORM,
+        PresentationORM,
+        ProjectFactORM,
+        ProjectMemberORM,
+        ProjectMissionORM,
+        SourceDocumentORM,
+        VisualConceptBriefORM,
+        VisualIntentORM,
     )
 
-    assert PresentationORM is PresPresentation
-    assert PresentationBriefORM is PresBrief
-    assert StorylineORM is PresStoryline
-    assert ChapterORM is PresChapter
-    assert OutlinePlanORM is PresOutline
-    assert SlideORM is PresSlide
-    assert PresentationORM.__tablename__ == "presentations"
+    assert PresentationORM is presentation_models.PresentationORM
+    assert ProjectMissionORM is mission_models.ProjectMissionORM
+    assert ProjectFactORM is knowledge_models.ProjectFactORM
+    assert ProjectMemberORM is access_models.ProjectMemberORM
+    assert ArtifactJobORM is job_models.ArtifactJobORM
+    assert BackgroundJobORM is job_models.BackgroundJobORM
+    assert DesignSystemORM is visual_models.DesignSystemORM
+    assert VisualIntentORM is visual_models.VisualIntentORM
+    assert VisualConceptBriefORM is visual_models.VisualConceptBriefORM
+    assert SourceDocumentORM is document_models.SourceDocumentORM
+    assert DocumentChunkORM is document_models.DocumentChunkORM
+    configure_mappers()
+    assert DesignSystemORM.__tablename__ == "design_systems"
+    assert SourceDocumentORM.__tablename__ == "source_documents"

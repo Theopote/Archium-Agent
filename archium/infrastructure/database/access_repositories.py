@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from archium.domain.access import ProjectInvite, ProjectMember
 from archium.exceptions import RepositoryError
 from archium.infrastructure.database import access_mappers as mappers
-from archium.infrastructure.database.models import ProjectInviteORM, ProjectMemberORM
+from archium.infrastructure.database.access_models import ProjectInviteORM, ProjectMemberORM
 
 
 def _handle_error(action: str, exc: Exception) -> None:

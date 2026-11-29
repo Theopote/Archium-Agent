@@ -19,7 +19,7 @@ from archium.domain.project_architecture_case import ProjectArchitectureCase
 from archium.domain.project_knowledge import ProjectKnowledgeItem
 from archium.exceptions import RepositoryError
 from archium.infrastructure.database import knowledge_mappers as mappers
-from archium.infrastructure.database.models import (
+from archium.infrastructure.database.knowledge_models import (
     ArchitectureCaseORM,
     KnowledgeGraphEdgeORM,
     ProjectFactORM,

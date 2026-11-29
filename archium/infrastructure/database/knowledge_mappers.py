@@ -22,7 +22,7 @@ from archium.domain.knowledge_graph import (
 )
 from archium.domain.project_architecture_case import ProjectArchitectureCase
 from archium.domain.project_knowledge import ProjectKnowledgeItem, SourceCitation
-from archium.infrastructure.database.models import (
+from archium.infrastructure.database.knowledge_models import (
     ArchitectureCaseORM,
     KnowledgeGraphEdgeORM,
     ProjectFactORM,

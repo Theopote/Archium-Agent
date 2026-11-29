@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from archium.domain.access import ProjectInvite, ProjectMember
-from archium.infrastructure.database.models import ProjectInviteORM, ProjectMemberORM
+from archium.infrastructure.database.access_models import ProjectInviteORM, ProjectMemberORM
 
 
 def project_member_to_domain(orm: ProjectMemberORM) -> ProjectMember:
@@ -28,8 +28,6 @@ def project_member_to_orm(
     domain: ProjectMember,
     orm: ProjectMemberORM | None = None,
 ) -> ProjectMemberORM:
-    from archium.infrastructure.database.models import ProjectMemberORM
-
     target = orm or ProjectMemberORM(id=domain.id)
     target.project_id = domain.project_id
     target.actor_id = domain.actor_id[:200]
@@ -69,8 +67,6 @@ def project_invite_to_orm(
     domain: ProjectInvite,
     orm: ProjectInviteORM | None = None,
 ) -> ProjectInviteORM:
-    from archium.infrastructure.database.models import ProjectInviteORM
-
     target = orm or ProjectInviteORM(id=domain.id)
     target.project_id = domain.project_id
     target.code = domain.code[:40].upper()
