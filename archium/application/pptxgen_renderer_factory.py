@@ -16,15 +16,6 @@ from archium.domain.slide import SlideSpec
 from archium.infrastructure.renderers.pptxgen_renderer import PptxGenPresentationRenderer
 
 
-def _session_api_key(name: str) -> str | None:
-    try:
-        import streamlit as st
-    except ImportError:
-        return None
-    value = st.session_state.get(name)
-    return value if isinstance(value, str) and value else None
-
-
 def create_pptxgen_renderer(
     settings: Settings | None = None,
     *,
@@ -33,7 +24,11 @@ def create_pptxgen_renderer(
     pexels_session_api_key: str | None = None,
     unsplash_session_api_key: str | None = None,
 ) -> PptxGenPresentationRenderer:
-    """Construct a PptxGen renderer with fallback / asset-ref / fact ports when session is set."""
+    """Construct a PptxGen renderer with fallback / asset-ref / fact ports when session is set.
+
+    Session API keys must be passed explicitly by the UI caller — this factory
+    must not import Streamlit or read ``st.session_state``.
+    """
     session = session_of(session)
     resolved = settings or get_settings()
     fallback_resolver = None
@@ -56,16 +51,8 @@ def create_pptxgen_renderer(
             return VisualFallbackService(
                 session,
                 settings=resolved,
-                pexels_session_api_key=(
-                    pexels_session_api_key
-                    if pexels_session_api_key is not None
-                    else _session_api_key("pexels_session_api_key")
-                ),
-                unsplash_session_api_key=(
-                    unsplash_session_api_key
-                    if unsplash_session_api_key is not None
-                    else _session_api_key("unsplash_session_api_key")
-                ),
+                pexels_session_api_key=pexels_session_api_key,
+                unsplash_session_api_key=unsplash_session_api_key,
                 image_search_preferences=preferences,
             ).resolve_export_images(
                 project_id,

@@ -94,12 +94,14 @@ def test_materialize_ifc_facts_into_ledger(
 
 def test_document_analyze_writes_back_and_facts(
     db_session: Session,
-    tmp_path: Path,
+    test_settings,
 ) -> None:
     project = ProjectRepository(db_session).create(
         Project(name="CAD任务项目", project_type=ProjectType.CULTURE)
     )
-    ifc = _sample_ifc(tmp_path)
+    project_dir = test_settings.project_storage_path / str(project.id)
+    project_dir.mkdir(parents=True)
+    ifc = _sample_ifc(project_dir)
     document = DocumentRepository(db_session).create_document(
         SourceDocument(
             project_id=project.id,
@@ -120,7 +122,7 @@ def test_document_analyze_writes_back_and_facts(
         payload={"path": str(ifc), "document_id": str(document.id)},
     )
     db_session.commit()
-    done = BackgroundJobWorker(db_session).process_once()
+    done = BackgroundJobWorker(db_session, settings=test_settings).process_once()
     assert done is not None
     assert done.result.get("facts_materialized") is True
 

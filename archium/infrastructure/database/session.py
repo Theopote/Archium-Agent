@@ -19,6 +19,7 @@ from __future__ import annotations
 import threading
 from collections.abc import Generator
 from contextlib import contextmanager, suppress
+from contextvars import ContextVar
 
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, scoped_session, sessionmaker
@@ -32,10 +33,17 @@ from archium.infrastructure.database.engine import (
 _scoped_session_factory: scoped_session[Session] | None = None
 _session_factory: sessionmaker[Session] | None = None
 _scoped_lock = threading.Lock()
+# UI / request entrypoints opt into thread-local scoped sessions without the
+# database layer importing Streamlit (see enable_request_scoped_sessions).
+_request_scoped_sessions: ContextVar[bool] = ContextVar(
+    "archium_request_scoped_sessions",
+    default=False,
+)
 
 __all__ = [
     "close_scoped_session",
     "create_engine_from_settings",
+    "enable_request_scoped_sessions",
     "get_engine",
     "get_session",
     "get_session_factory",
@@ -44,14 +52,17 @@ __all__ = [
 ]
 
 
-def _is_streamlit_script_thread() -> bool:
-    """True when running inside an active Streamlit script rerun (main UI thread)."""
-    try:
-        from streamlit.runtime.scriptrunner import get_script_run_ctx
+def enable_request_scoped_sessions(enabled: bool = True) -> None:
+    """Mark the current context as a UI/request scope that should share sessions.
 
-        return get_script_run_ctx() is not None
-    except Exception:
-        return False
+    Called from Streamlit bootstrap (or other request adapters). Keeps infra
+    free of UI-framework imports.
+    """
+    _request_scoped_sessions.set(bool(enabled))
+
+
+def _prefer_scoped_session() -> bool:
+    return bool(_request_scoped_sessions.get())
 
 
 def get_session_factory(engine: Engine | None = None) -> sessionmaker[Session]:
@@ -126,7 +137,7 @@ def get_session(
     Background worker threads and explicit ``engine=`` always receive an independent
     session that is closed when the context exits.
     """
-    use_scoped = scoped if scoped is not None else _is_streamlit_script_thread()
+    use_scoped = scoped if scoped is not None else _prefer_scoped_session()
     if engine is not None:
         use_scoped = False
 

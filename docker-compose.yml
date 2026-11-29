@@ -9,10 +9,8 @@ services:
     ports:
       - "8501:8501"
     volumes:
-      # 持久化数据库
+      # 持久化数据库与项目资产（含 data/uploads，与镜像路径一致）
       - ./data:/app/data
-      # 持久化上传文件
-      - ./uploads:/app/uploads
     environment:
       # 数据库配置
       - DATABASE_PATH=/app/data/database/archium.db
@@ -41,12 +39,43 @@ services:
 
     restart: unless-stopped
 
+    # 与 Dockerfile HEALTHCHECK 一致：python:3.11-slim 未安装 curl
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')",
+        ]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 40s
+
+  archium-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.all-in-one
+    container_name: archium-worker
+    command: ["archium-worker", "--poll", "2"]
+    volumes:
+      - ./data:/app/data
+    environment:
+      - DATABASE_PATH=/app/data/database/archium.db
+      - WORKFLOW_CHECKPOINT_PATH=/app/data/database/workflow_checkpoints.db
+      - LOG_LEVEL=INFO
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL:-}
+      - ANTHROPIC_BASE_URL=${ANTHROPIC_BASE_URL:-}
+      - DEEPSEEK_BASE_URL=${DEEPSEEK_BASE_URL:-}
+      - PPTXGEN_NODE_COMMAND=node
+    restart: unless-stopped
+    depends_on:
+      archium:
+        condition: service_started
 
 # 可选：多容器生产部署配置
 # 取消注释以下服务以使用 PostgreSQL 和渲染微服务

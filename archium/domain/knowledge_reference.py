@@ -63,6 +63,46 @@ class KnowledgeReference(DomainModel):
         return f"- [{self.source_kind.value}/{self.usage.value}{type_bit}] {label} ({scores}): {snippet}"
 
 
+def _clamp_relevance(value: float) -> float:
+    return max(0.0, min(1.0, float(value)))
+
+
+def rank_relevance(
+    *,
+    similarity: float,
+    authority: float,
+    transferability: float,
+    usage: KnowledgeUsage | None = None,
+    has_citations: bool = False,
+) -> float:
+    """Deeper credibility-aware blend than linear similarity alone."""
+    sim = _clamp_relevance(similarity)
+    auth = _clamp_relevance(authority)
+    xfer = _clamp_relevance(transferability)
+    if has_citations:
+        auth = min(1.0, auth + 0.05)
+
+    score = (0.45 * sim) + (0.30 * auth) + (0.25 * xfer)
+
+    if auth < 0.35:
+        score *= 0.55
+    elif auth < 0.5:
+        score *= 0.82
+
+    if usage == KnowledgeUsage.EVIDENCE and auth < 0.55:
+        score *= 0.72
+    if usage == KnowledgeUsage.ILLUSTRATIVE:
+        score = min(1.0, score + 0.02)
+
+    if xfer >= 0.8 and sim >= 0.45:
+        score = min(1.0, score + 0.06)
+
+    if xfer < 0.4:
+        score = min(score, 0.45)
+
+    return _clamp_relevance(score)
+
+
 def fuse_relevance(
     *,
     similarity: float,
@@ -72,8 +112,6 @@ def fuse_relevance(
     has_citations: bool = False,
 ) -> float:
     """Blend retrieval similarity with credibility dimensions."""
-    from archium.application.retrieval_credibility import rank_relevance
-
     return rank_relevance(
         similarity=similarity,
         authority=authority,

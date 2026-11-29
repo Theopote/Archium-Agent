@@ -8,6 +8,17 @@ venv/
 .tmp*
 *.patch
 scripts/_tmp_*.py
+_probe_*.py
+simple_test.py
+test_design_system_integration.py
+
+# Ad-hoc pytest / workflow status dumps at repo root
+.advance_out.txt
+.pytest_out.txt
+.wf_status*.txt
+pytest_exit.txt
+pytest_n2_out.txt
+pytest_out.txt
 
 # Local security-audit scratch (never commit)
 .tmp-pip-audit*.json

@@ -19,6 +19,9 @@ RUN apt-get update && apt-get install -y \
     # 清理缓存减小镜像体积
     && rm -rf /var/lib/apt/lists/*
 
+# 非 root 运行用户（与 compose 卷权限对齐时可用 host uid）
+RUN useradd --create-home --uid 1000 --shell /bin/bash archium
+
 # 设置工作目录
 WORKDIR /app
 
@@ -35,21 +38,24 @@ RUN pip install --no-cache-dir -r requirements/full-py311.lock \
 COPY archium/infrastructure/renderers/pptxgen/package*.json \
      archium/infrastructure/renderers/pptxgen/
 
-# 安装 Node.js 依赖
+# 安装 Node.js 依赖（需要 package-lock.json；勿在 .dockerignore 中排除）
 RUN cd archium/infrastructure/renderers/pptxgen \
-    && npm ci --production \
+    && npm ci --omit=dev \
     && cd /app
 
 # 复制剩余应用文件（脚本、配置、文档等）
 COPY . .
 
-# 创建数据目录
-RUN mkdir -p data/database data/projects data/uploads
+# 创建数据目录并移交非 root 用户
+RUN mkdir -p data/database data/projects data/uploads \
+    && chown -R archium:archium /app
+
+USER archium
 
 # 暴露 Streamlit 端口
 EXPOSE 8501
 
-# 健康检查
+# 健康检查（slim 镜像无 curl；与 compose 保持一致的 Python 探测）
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')" || exit 1
 

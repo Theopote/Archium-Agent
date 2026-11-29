@@ -667,8 +667,12 @@ def init_app() -> None:
     shell. This helper remains for pages/tests that only need runtime init.
     """
     from archium.bootstrap import bootstrap_runtime
-    from archium.infrastructure.database.session import close_scoped_session
+    from archium.infrastructure.database.session import (
+        close_scoped_session,
+        enable_request_scoped_sessions,
+    )
 
+    enable_request_scoped_sessions(True)
     close_scoped_session()
     if st.session_state.get("_archium_initialized"):
         return

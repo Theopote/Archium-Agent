@@ -24,7 +24,7 @@ from archium.domain.visual.composition_strategy import (
     VisualTension,
     WhiteSpaceStrategy,
 )
-from archium.domain.visual.layout_plan import LayoutElement, LayoutPlan
+from archium.domain.visual.layout import LayoutElement, LayoutPlan
 
 
 @dataclass
@@ -116,7 +116,7 @@ class VisualBoldnessScorer:
         if len(elements) < 2:
             return 50.0  # neutral for single element
 
-        areas = [el.bounds.width * el.bounds.height for el in elements]
+        areas = [el.width * el.height for el in elements]
         if not areas or max(areas) == 0:
             return 0.0
 
@@ -158,9 +158,9 @@ class VisualBoldnessScorer:
         weighted_y = 0.0
 
         for el in elements:
-            area = el.bounds.width * el.bounds.height
-            center_x = el.bounds.x + el.bounds.width / 2
-            center_y = el.bounds.y + el.bounds.height / 2
+            area = el.width * el.height
+            center_x = el.x + el.width / 2
+            center_y = el.y + el.height / 2
 
             total_area += area
             weighted_x += center_x * area
@@ -208,7 +208,7 @@ class VisualBoldnessScorer:
         """
         # Total occupied area
         total_element_area = sum(
-            el.bounds.width * el.bounds.height for el in elements
+            el.width * el.height for el in elements
         )
         slide_area = 960.0 * 540.0  # standard slide size
         coverage = total_element_area / slide_area if slide_area > 0 else 1.0
@@ -256,10 +256,10 @@ class VisualBoldnessScorer:
         edge_elements = 0
         for el in elements:
             if (
-                el.bounds.x < 30
-                or el.bounds.y < 30
-                or (el.bounds.x + el.bounds.width) > 930
-                or (el.bounds.y + el.bounds.height) > 510
+                el.x < 30
+                or el.y < 30
+                or (el.x + el.width) > 930
+                or (el.y + el.height) > 510
             ):
                 edge_elements += 1
 
@@ -303,7 +303,7 @@ class VisualBoldnessScorer:
         if not elements:
             return 0.0
 
-        areas = [el.bounds.width * el.bounds.height for el in elements]
+        areas = [el.width * el.height for el in elements]
         if not areas:
             return 0.0
 

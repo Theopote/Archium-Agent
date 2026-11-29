@@ -87,7 +87,9 @@ def test_rbac_client_cannot_edit(db_session: Session) -> None:
         access.require(project.id, "client-1", ProjectPermission.EDIT)
 
 
-def test_background_job_claim_and_complete_generic(db_session: Session) -> None:
+def test_background_job_claim_and_fail_unimplemented_generic(
+    db_session: Session,
+) -> None:
     project = ProjectRepository(db_session).create(Project(name="Job", description=""))
     jobs = BackgroundJobService(db_session)
     queued = jobs.enqueue(
@@ -101,18 +103,23 @@ def test_background_job_claim_and_complete_generic(db_session: Session) -> None:
     done = BackgroundJobWorker(db_session).process_once()
     assert done is not None
     assert done.id == queued.id
-    assert done.status == BackgroundJobStatus.COMPLETED
-    assert done.result.get("acknowledged") is True
+    assert done.status == BackgroundJobStatus.FAILED
+    assert "no executor" in (done.error_message or "").lower()
 
     progress = JobProgressService(db_session).list_for_project(project.id)
     kinds = {row.kind for row in progress}
     assert JobKind.BACKGROUND in kinds
 
 
-def test_background_job_document_analyze_cad(db_session: Session, tmp_path: Path) -> None:
-    ifc = tmp_path / "site.ifc"
-    ifc.write_text("ISO-10303-21;\nHEADER;\nENDSEC;\nDATA;\nENDSEC;\nEND-ISO-10303-21;\n")
+def test_background_job_document_analyze_cad(
+    db_session: Session,
+    test_settings,
+) -> None:
     project = ProjectRepository(db_session).create(Project(name="CAD Job", description=""))
+    project_dir = test_settings.project_storage_path / str(project.id)
+    project_dir.mkdir(parents=True)
+    ifc = project_dir / "site.ifc"
+    ifc.write_text("ISO-10303-21;\nHEADER;\nENDSEC;\nDATA;\nENDSEC;\nEND-ISO-10303-21;\n")
     jobs = BackgroundJobService(db_session)
     jobs.enqueue(
         project.id,
@@ -120,7 +127,7 @@ def test_background_job_document_analyze_cad(db_session: Session, tmp_path: Path
         label="analyze IFC",
         payload={"path": str(ifc)},
     )
-    done = BackgroundJobWorker(db_session).process_once()
+    done = BackgroundJobWorker(db_session, settings=test_settings).process_once()
     assert done is not None
     assert done.status == BackgroundJobStatus.COMPLETED
     assert done.result.get("document_type") == DocumentType.IFC.value

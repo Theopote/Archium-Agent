@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 from uuid import UUID
 
 import pandas as pd
@@ -1165,7 +1166,8 @@ def _render_review_issues_panel(
         cols[0].markdown(
             f"**{LAYER_LABELS.get(issue.reviewer_layer, issue.reviewer_layer.value)}** · "
             f"{_severity_badge_html(issue.severity)} · "
-            f"{issue.title}{page_hint} — {issue.description}",
+            f"{html.escape(issue.title)}{html.escape(page_hint)} — "
+            f"{html.escape(issue.description)}",
             unsafe_allow_html=True,
         )
         cols[0].caption(

@@ -176,7 +176,7 @@ class FormalPptxExportService:
         presentation_id: UUID,
         *,
         template_id: str | None = None,
-        use_intelligent_layout: bool = True,
+        use_intelligent_layout: bool = False,
         actor_id: str | None = None,
     ) -> FormalPptxExportResult:
         """Export PPTX using enhanced renderer with design system integration.
@@ -229,30 +229,19 @@ class FormalPptxExportService:
         
         if brief is None or storyline is None or not slides:
             raise WorkflowError("Brief/storyline/slides required for enhanced export")
-        
-        # Apply template if specified
-        if template_id:
-            _template_result = self._design_system_integration.apply_template_to_presentation(
-                presentation_id,
-                template_id,
-                {"title": brief.title, "slides_count": len(slides)},
+
+        # Enhanced template/layout integration is not wired into the renderer yet.
+        # Refuse misleading "success" claims instead of discarding results and
+        # advertising features that did not affect the export bytes.
+        if template_id is not None or use_intelligent_layout:
+            raise NotImplementedError(
+                "export_with_enhanced_renderer does not yet apply template_id or "
+                "intelligent layout to the rendered PPTX; use export_editable_pptx "
+                "or disable those options."
             )
-        
-        # Apply intelligent layout if enabled
-        if use_intelligent_layout:
-            from archium.ui.visual_service import apply_intelligent_layout_to_visual_workflow
-            
-            _layout_optimizations = apply_intelligent_layout_to_visual_workflow(
-                self._session,
-                presentation_id,
-                slides,
-                self._design_system_integration,
-            )
-        
-        # Use standard export path for now
-        # In a full implementation, this would call the enhanced renderer
+
         from archium.application.pptxgen_renderer_factory import create_pptxgen_renderer
-        
+
         pptxgen = create_pptxgen_renderer(self._settings, session=self._session)
         spec_path = pptxgen.render(
             presentation_id=presentation_id,
@@ -262,28 +251,24 @@ class FormalPptxExportService:
             slides=slides,
             version=brief.version,
         )
-        
+
         from archium.application.render_export import export_pptxgen_extras
-        
+
         extras = export_pptxgen_extras(
             pptxgen,
             spec_path,
             export_editable_pptx=True,
         )
-        
+
         warnings = list(extras.warnings)
-        warnings.append("使用增强渲染器导出（设计系统集成）")
-        
-        if template_id:
-            warnings.append(f"已应用模板: {template_id}")
-        
-        if use_intelligent_layout:
-            warnings.append("已应用智能布局优化")
-        
+        warnings.append(
+            "增强导出入口当前走标准 pptxgen 路径（设计系统增强渲染尚未接入）"
+        )
+
         if extras.editable_pptx_path is None:
             raise WorkflowError("增强渲染器未生成可编辑 PPTX")
         return FormalPptxExportResult(
             path=extras.editable_pptx_path,
-            authority=FormalExportAuthority.RENDER_SCENE,  # Use formal authority
+            authority=FormalExportAuthority.RENDER_SCENE,
             warnings=warnings,
         )

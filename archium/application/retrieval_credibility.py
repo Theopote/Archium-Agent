@@ -124,38 +124,17 @@ def rank_relevance(
     usage: KnowledgeUsage | None = None,
     has_citations: bool = False,
 ) -> float:
-    """Deeper credibility-aware blend than linear similarity alone."""
-    sim = _clamp(similarity)
-    auth = _clamp(authority)
-    xfer = _clamp(transferability)
-    if has_citations:
-        auth = min(1.0, auth + 0.05)
+    """Deeper credibility-aware blend than linear similarity alone.
 
-    # Base blend (same weights as KnowledgeReference.fuse_relevance)
-    score = (0.45 * sim) + (0.30 * auth) + (0.25 * xfer)
+    Implementation lives in ``archium.domain.knowledge_reference`` so the
+    domain layer does not import application code.
+    """
+    from archium.domain.knowledge_reference import rank_relevance as domain_rank_relevance
 
-    # Authority gates — similar ≠ usable as project evidence
-    if auth < 0.35:
-        score *= 0.55
-    elif auth < 0.5:
-        score *= 0.82
-
-    if usage == KnowledgeUsage.EVIDENCE and auth < 0.55:
-        score *= 0.72
-    if usage == KnowledgeUsage.ILLUSTRATIVE:
-        # Illustration can tolerate lower authority slightly
-        score = min(1.0, score + 0.02)
-
-    # High transferability + decent similarity → design judgment boost
-    if xfer >= 0.8 and sim >= 0.45:
-        score = min(1.0, score + 0.06)
-
-    # Low transferability caps relevance even if text-similar
-    if xfer < 0.4:
-        score = min(score, 0.45)
-
-    return _clamp(score)
-
-
-def _clamp(value: float) -> float:
-    return max(0.0, min(1.0, float(value)))
+    return domain_rank_relevance(
+        similarity=similarity,
+        authority=authority,
+        transferability=transferability,
+        usage=usage,
+        has_citations=has_citations,
+    )

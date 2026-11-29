@@ -2,6 +2,8 @@
 Tests for Visual Boldness Scoring System
 """
 
+from uuid import uuid4
+
 import pytest
 
 from archium.application.visual.visual_boldness_score import (
@@ -18,7 +20,8 @@ from archium.domain.visual.composition_strategy import (
     VisualTension,
     WhiteSpaceStrategy,
 )
-from archium.domain.visual.layout_plan import Bounds, LayoutElement, LayoutPlan
+from archium.domain.visual.enums import LayoutContentType, LayoutElementRole, LayoutFamily
+from archium.domain.visual.layout import LayoutElement, LayoutPlan
 
 
 def create_test_layout(elements: list[tuple[float, float, float, float]]) -> LayoutPlan:
@@ -31,15 +34,24 @@ def create_test_layout(elements: list[tuple[float, float, float, float]]) -> Lay
     layout_elements = [
         LayoutElement(
             id=f"elem_{i}",
-            role="text",
-            bounds=Bounds(x=x, y=y, width=w, height=h),
+            role=LayoutElementRole.BODY_TEXT,
+            content_type=LayoutContentType.TEXT,
+            x=x,
+            y=y,
+            width=w,
+            height=h,
         )
         for i, (x, y, w, h) in enumerate(elements)
     ]
 
     return LayoutPlan(
-        id="test-plan",
-        layout_family="hero",
+        slide_id=uuid4(),
+        layout_family=LayoutFamily.HERO,
+        layout_variant="default",
+        page_width=960.0,
+        page_height=540.0,
+        design_system_id=uuid4(),
+        visual_intent_id=uuid4(),
         elements=layout_elements,
     )
 

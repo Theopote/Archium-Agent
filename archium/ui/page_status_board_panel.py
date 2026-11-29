@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 from uuid import UUID
 
 import streamlit as st
@@ -87,11 +88,12 @@ def status_chip_html(row: PagePipelineStatus) -> str:
         "info": "…",
         "neutral": "○",
     }[css_key]
+    safe_label = html.escape(label)
     return (
         f'<span class="status-chip status-chip-{css_key}" '
-        f'role="status" aria-label="{label}">'
+        f'role="status" aria-label="{safe_label}">'
         f'<span class="status-chip-mark" aria-hidden="true">{mark}</span>'
-        f"{label}</span>"
+        f"{safe_label}</span>"
     )
 
 
@@ -221,13 +223,15 @@ def render_page_status_board(
 
     for row in board.rows:
         chip = status_chip_html(row)
-        title_bit = f" · {row.title}" if row.title and not compact else ""
+        title_bit = (
+            f" · {html.escape(row.title)}" if row.title and not compact else ""
+        )
         # Chip carries mark + text + color + border; phase line stays textual.
-        line = f"{chip} {row.display_line()}{title_bit}"
+        line = f"{chip} {html.escape(row.display_line())}{title_bit}"
         if row.detail and not compact:
-            line = f"{line}  \n  {row.detail}"
+            line = f"{line}  \n  {html.escape(row.detail)}"
         elif row.detail and compact:
-            line = f"{line} — {row.detail}"
+            line = f"{line} — {html.escape(row.detail)}"
 
         if compact:
             st.markdown(line, unsafe_allow_html=True)

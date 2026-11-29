@@ -6,6 +6,7 @@ import ipaddress
 from collections.abc import Callable
 from pathlib import Path
 from typing import cast
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
@@ -57,7 +58,10 @@ def download_image(
         raise ValueError(f"Refusing to download from untrusted URL: {url}")
 
     dest.parent.mkdir(parents=True, exist_ok=True)
-    payload = fetch_bytes(url, timeout) if fetch_bytes is not None else _fetch_bytes(url, timeout)
+    if fetch_bytes is not None:
+        payload = fetch_bytes(url, timeout)
+    else:
+        payload = _fetch_bytes(url, timeout, max_bytes=max_bytes)
     if len(payload) > max_bytes:
         raise ValueError(f"Remote image exceeds size limit ({max_bytes} bytes)")
     if not payload:
@@ -71,13 +75,40 @@ def download_image(
     return dest
 
 
-def _fetch_bytes(url: str, timeout: float) -> bytes:
+def _fetch_bytes(url: str, timeout: float, *, max_bytes: int) -> bytes:
+    """Stream the response with a hard byte cap; re-check redirect targets."""
     request = Request(url, headers={"User-Agent": "Archium-Agent/1.0"})
-    with urlopen(request, timeout=timeout) as response:  # noqa: S310
-        content_type = response.headers.get("Content-Type", "")
-        if content_type and not content_type.startswith("image/"):
-            raise ValueError(f"Unexpected content type: {content_type}")
-        return cast(bytes, response.read())
+    try:
+        with urlopen(request, timeout=timeout) as response:  # noqa: S310
+            final_url = cast(str, getattr(response, "geturl", lambda: url)())
+            if final_url != url and not is_safe_https_url(final_url):
+                raise ValueError(
+                    f"Refusing redirect to untrusted URL: {final_url}"
+                )
+            content_type = response.headers.get("Content-Type", "")
+            if content_type and not content_type.startswith("image/"):
+                raise ValueError(f"Unexpected content type: {content_type}")
+            return _read_limited(response, max_bytes=max_bytes)
+    except HTTPError as exc:
+        raise ValueError(f"Remote image HTTP error: {exc.code}") from exc
+    except URLError as exc:
+        raise ValueError(f"Remote image download failed: {exc.reason}") from exc
+
+
+def _read_limited(response: object, *, max_bytes: int) -> bytes:
+    """Read at most ``max_bytes`` (+1 to detect overflow) from a file-like response."""
+    chunks: list[bytes] = []
+    total = 0
+    read = getattr(response, "read")
+    while True:
+        chunk = cast(bytes, read(64 * 1024))
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > max_bytes:
+            raise ValueError(f"Remote image exceeds size limit ({max_bytes} bytes)")
+        chunks.append(chunk)
+    return b"".join(chunks)
 
 
 def _guess_suffix(url: str, payload: bytes) -> str:

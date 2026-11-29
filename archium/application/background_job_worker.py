@@ -12,16 +12,24 @@ from archium.application.cad_spatial_fact_materializer import (
     merge_cad_analysis_into_document,
 )
 from archium.application.unit_of_work import SessionLike, session_of
+from archium.config.settings import Settings, get_settings
 from archium.domain.background_job import BackgroundJob, BackgroundJobKind, BackgroundJobStatus
 from archium.infrastructure.database.repositories import DocumentRepository
+from archium.infrastructure.storage.asset_path_resolver import resolve_under
 
 
 class BackgroundJobWorker:
     """Inline / process worker. Call ``process_once`` from a loop or test."""
 
-    def __init__(self, session: SessionLike) -> None:
+    def __init__(
+        self,
+        session: SessionLike,
+        *,
+        settings: Settings | None = None,
+    ) -> None:
         session = session_of(session)
         self._session = session
+        self._settings = settings or get_settings()
         self._jobs = BackgroundJobService(session)
 
     def process_once(self) -> BackgroundJob | None:
@@ -53,19 +61,46 @@ class BackgroundJobWorker:
             BackgroundJobKind.ARTIFACT,
             BackgroundJobKind.GENERIC,
         }:
-            # Placeholder ack — real workflow/artifact runners remain separate adapters.
-            return {
-                "acknowledged": True,
-                "kind": job.kind.value,
-                "payload_keys": sorted(str(k) for k in job.payload),
-            }
-        return {"acknowledged": True, "kind": job.kind.value}
+            raise NotImplementedError(
+                f"background job kind {job.kind.value!r} has no executor; "
+                "refusing to mark incomplete work as completed"
+            )
+        raise NotImplementedError(f"unsupported background job kind: {job.kind.value}")
+
+    def _resolve_document_path(self, job: BackgroundJob, raw_path: str) -> Path:
+        """Resolve ``payload.path`` only under the project storage sandbox."""
+        storage_root = self._settings.project_storage_path
+        project_root = storage_root / str(job.project_id)
+        candidate = Path(raw_path)
+        if candidate.is_absolute():
+            try:
+                resolved = candidate.resolve()
+            except (OSError, RuntimeError) as exc:
+                raise ValueError(f"invalid document path: {raw_path}") from exc
+            try:
+                if not resolved.is_relative_to(storage_root.resolve()):
+                    raise ValueError(
+                        f"document path outside project storage root: {raw_path}"
+                    )
+            except AttributeError:
+                try:
+                    resolved.relative_to(storage_root.resolve())
+                except ValueError as exc:
+                    raise ValueError(
+                        f"document path outside project storage root: {raw_path}"
+                    ) from exc
+            return resolved
+
+        resolved = resolve_under(project_root, raw_path)
+        if resolved is None:
+            raise ValueError(f"document path escapes project storage: {raw_path}")
+        return resolved
 
     def _handle_document_analyze(self, job: BackgroundJob) -> dict[str, object]:
         raw_path = str(job.payload.get("path") or job.payload.get("file_path") or "").strip()
         if not raw_path:
             raise ValueError("document_analyze requires payload.path")
-        path = Path(raw_path)
+        path = self._resolve_document_path(job, raw_path)
         if not path.is_file():
             raise FileNotFoundError(f"file not found: {path}")
         self._jobs.set_progress(job.id, 50, message=f"analyzing {path.name}")

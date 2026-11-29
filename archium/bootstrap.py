@@ -53,7 +53,10 @@ def create_application() -> None:
     """
     import streamlit as st
 
-    from archium.infrastructure.database.session import close_scoped_session
+    from archium.infrastructure.database.session import (
+        close_scoped_session,
+        enable_request_scoped_sessions,
+    )
     from archium.ui.app_navigation import build_app_pages
     from archium.ui.bootstrap import inject_styles, render_branding
     from archium.ui.branding import render_version_footer
@@ -65,6 +68,8 @@ def create_application() -> None:
         initial_sidebar_state="expanded",
     )
 
+    # Request-scoped DB sessions without infra importing Streamlit.
+    enable_request_scoped_sessions(True)
     # Drop any leftover scoped session from a previous script rerun, then boot once.
     close_scoped_session()
     if not st.session_state.get("_archium_initialized"):

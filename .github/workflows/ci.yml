@@ -9,9 +9,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Security audit: report-only until observation ends, then block on findings.
-  # Set SECURITY_AUDIT_ENFORCE=true to enforce early after triage (see docs/ci-security-audit.md).
-  SECURITY_AUDIT_ENFORCE: "false"
+  # Security audit: enforce dependency findings (see docs/ci-security-audit.md).
+  SECURITY_AUDIT_ENFORCE: "true"
   SECURITY_AUDIT_ENFORCE_AFTER: "2026-08-08"
 
 jobs:
