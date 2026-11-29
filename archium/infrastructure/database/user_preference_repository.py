@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from archium.domain.memory import UserPreference
 from archium.exceptions import RepositoryError
 from archium.infrastructure.database import mappers
-from archium.infrastructure.database.models import UserPreferenceORM
+from archium.infrastructure.database.ops_models import UserPreferenceORM
 
 
 def _handle_error(action: str, exc: Exception) -> None:

@@ -61,12 +61,12 @@ from archium.domain.visual.vision_generation import ArchitectureImageType, Visio
 from archium.domain.visual.visual_concept_brief import VisualConceptBrief
 from archium.domain.visual_qa import VisualQAReport
 from archium.domain.workflow import WorkflowRun
+from archium.infrastructure.database.document_models import DocumentChunkORM, SourceDocumentORM
 from archium.infrastructure.database.models import (
     AssetORM,
     ConceptDirectionORM,
     CulturalNarrativePlanORM,
     DeliveryRecordORM,
-    DocumentChunkORM,
     ExplorationSessionORM,
     LLMTraceORM,
     OrganizationORM,
@@ -79,12 +79,11 @@ from archium.infrastructure.database.models import (
     RenovationIssueMapORM,
     ReviewIssueORM,
     SlideRevisionORM,
-    SourceDocumentORM,
     UserPreferenceORM,
-    VisualConceptBriefORM,
     VisualQAReportORM,
     WorkflowRunORM,
 )
+from archium.infrastructure.database.visual_models import VisualConceptBriefORM
 from archium.infrastructure.llm.trace import LLMTrace
 
 

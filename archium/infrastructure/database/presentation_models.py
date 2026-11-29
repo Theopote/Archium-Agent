@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import datetime
 import uuid
 
-from sqlalchemy import JSON, ForeignKey, Integer, String, Text, Uuid
+from sqlalchemy import JSON, DateTime, ForeignKey, Index, Integer, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from archium.infrastructure.database.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
+from archium.infrastructure.database.base import (
+    Base,
+    TimestampMixin,
+    UUIDPrimaryKeyMixin,
+    utc_now,
+)
 
 
 class PresentationORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
@@ -199,4 +205,53 @@ class SlideORM(UUIDPrimaryKeyMixin, Base):
     )
 
     presentation: Mapped[PresentationORM] = relationship(back_populates="slides")
+
+
+class PresentationManuscriptORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    __tablename__ = "presentation_manuscripts"
+    __table_args__ = (
+        Index("ix_presentation_manuscripts_project_id", "project_id"),
+        Index("ix_presentation_manuscripts_presentation_id", "presentation_id"),
+    )
+
+    project_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False
+    )
+    presentation_id: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    title: Mapped[str] = mapped_column(String(500), nullable=False)
+    status: Mapped[str] = mapped_column(String(30), nullable=False, default="draft")
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    lineage_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
+    logical_key: Mapped[str] = mapped_column(
+        String(200), nullable=False, default="presentation-manuscript"
+    )
+    payload_json: Mapped[dict[str, object]] = mapped_column("payload", JSON, nullable=False)
+
+
+class OutlineApprovalRecordORM(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    __tablename__ = "outline_approval_records"
+    __table_args__ = (
+        Index("ix_outline_approval_records_outline_id", "outline_id"),
+        Index("ix_outline_approval_records_presentation_id", "presentation_id"),
+        Index("ix_outline_approval_records_approved_at", "approved_at"),
+    )
+
+    outline_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("outline_plans.id", ondelete="CASCADE"), nullable=False
+    )
+    presentation_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("presentations.id", ondelete="CASCADE"), nullable=False
+    )
+    project_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False
+    )
+    outline_revision: Mapped[int] = mapped_column(Integer, nullable=False)
+    outline_hash: Mapped[str] = mapped_column(String(128), nullable=False)
+    approved_by: Mapped[str] = mapped_column(String(200), nullable=False)
+    approved_at: Mapped[datetime.datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now
+    )
+    superseded_at: Mapped[datetime.datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 

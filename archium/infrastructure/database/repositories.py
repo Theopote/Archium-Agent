@@ -34,12 +34,12 @@ from archium.domain.visual_qa import VisualQAReport
 from archium.domain.workflow import WorkflowRun
 from archium.exceptions import RepositoryError
 from archium.infrastructure.database import mappers
+from archium.infrastructure.database.document_models import DocumentChunkORM, SourceDocumentORM
 from archium.infrastructure.database.models import (
     AssetORM,
     ConceptDirectionORM,
     CulturalNarrativePlanORM,
     DeliveryRecordORM,
-    DocumentChunkORM,
     ExplorationSessionORM,
     LLMTraceORM,
     OutlineApprovalRecordORM,
@@ -52,11 +52,10 @@ from archium.infrastructure.database.models import (
     RenovationIssueMapORM,
     ReviewIssueORM,
     SlideRevisionORM,
-    SourceDocumentORM,
-    VisualConceptBriefORM,
     VisualQAReportORM,
     WorkflowRunORM,
 )
+from archium.infrastructure.database.visual_models import VisualConceptBriefORM
 from archium.infrastructure.llm.trace import LLMTrace
 
 
